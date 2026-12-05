@@ -1,0 +1,251 @@
+{
+  ".vscode/launch.json": {
+    "mtime": 1796397741.8155959,
+    "seen": 1796397955.5311182,
+    "ast_hash": "103ff7f277af9d288c9213b0b75ddf86",
+    "semantic_hash": "103ff7f277af9d288c9213b0b75ddf86",
+    "ast_empty": true
+  },
+  ".vscode/settings.json": {
+    "mtime": 1796397741.8161013,
+    "seen": 1796397955.5311236,
+    "ast_hash": "a4e3f0c31e6cf93f76953ab6dfdd082b",
+    "semantic_hash": "a4e3f0c31e6cf93f76953ab6dfdd082b",
+    "ast_empty": true
+  },
+  "next.config.mjs": {
+    "mtime": 1796397741.7404597,
+    "seen": 1796397955.5311263,
+    "ast_hash": "e69f52a9c93f83a299e0f2505bd6aec2",
+    "semantic_hash": "e69f52a9c93f83a299e0f2505bd6aec2"
+  },
+  "package.json": {
+    "mtime": 1796397741.7410555,
+    "seen": 1796397955.531332,
+    "ast_hash": "b8f88a68ce9279552a18a60a7f8c4b1b",
+    "semantic_hash": "b8f88a68ce9279552a18a60a7f8c4b1b"
+  },
+  "postcss.config.mjs": {
+    "mtime": 1796397741.7410555,
+    "seen": 1796397955.5314157,
+    "ast_hash": "0f8aa602547b154dc06be77b007c51d2",
+    "semantic_hash": "0f8aa602547b154dc06be77b007c51d2"
+  },
+  "src/app/about/page.tsx": {
+    "mtime": 1796397741.7969477,
+    "seen": 1796397955.5314932,
+    "ast_hash": "4ebef69ad177ed04aba26a0f6f98dfa1",
+    "semantic_hash": "4ebef69ad177ed04aba26a0f6f98dfa1"
+  },
+  "src/app/contacts/page.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5315723,
+    "ast_hash": "d6722bdbe6ce19607462c8df79fa273c",
+    "semantic_hash": "d6722bdbe6ce19607462c8df79fa273c"
+  },
+  "src/app/layout.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5316494,
+    "ast_hash": "2f1a28b9a321ff8ff5fe599e7918ae75",
+    "semantic_hash": "2f1a28b9a321ff8ff5fe599e7918ae75"
+  },
+  "src/app/not-found.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5317202,
+    "ast_hash": "95cb6e6c9fdbfe4ffa0b9ea6f369e8bd",
+    "semantic_hash": "95cb6e6c9fdbfe4ffa0b9ea6f369e8bd"
+  },
+  "src/app/page.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5318491,
+    "ast_hash": "156f2373da1c39e614c7f948a37da58e",
+    "semantic_hash": "156f2373da1c39e614c7f948a37da58e"
+  },
+  "src/app/projects/ignition-finance/page.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5319216,
+    "ast_hash": "d705dcdb475d41e177b2862b99c99f8d",
+    "semantic_hash": "d705dcdb475d41e177b2862b99c99f8d"
+  },
+  "src/app/projects/leonardo-berselli-portfolio/page.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.532006,
+    "ast_hash": "65cf8b95518d463e6ae4485e3ad3703f",
+    "semantic_hash": "65cf8b95518d463e6ae4485e3ad3703f"
+  },
+  "src/app/projects/page.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5320902,
+    "ast_hash": "02d5282d43ea51632223dec51e8d7dac",
+    "semantic_hash": "02d5282d43ea51632223dec51e8d7dac"
+  },
+  "src/components/about/AboutPageContent.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.532168,
+    "ast_hash": "2fe393bdc29a3a644532801598c080fb",
+    "semantic_hash": "2fe393bdc29a3a644532801598c080fb"
+  },
+  "src/components/about/FormtectureAboutHero.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5322497,
+    "ast_hash": "433b5829983ab078cb81c45345110e88",
+    "semantic_hash": "433b5829983ab078cb81c45345110e88"
+  },
+  "src/components/about/HowIWorkSection.tsx": {
+    "mtime": 1796397741.8031836,
+    "seen": 1796397955.5323365,
+    "ast_hash": "c98ed680882de7ff1d63a6d08465a191",
+    "semantic_hash": "c98ed680882de7ff1d63a6d08465a191"
+  },
+  "src/components/about/ParticleTextHeading.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.5324223,
+    "ast_hash": "a19290189b08fe1a19406296251ca002",
+    "semantic_hash": "a19290189b08fe1a19406296251ca002"
+  },
+  "src/components/about/TechStackSection.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.5325084,
+    "ast_hash": "e8999afb6500604e0b0d821f8a168ab0",
+    "semantic_hash": "e8999afb6500604e0b0d821f8a168ab0"
+  },
+  "src/components/common/ContactsSection.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.5325892,
+    "ast_hash": "97f7a394ffba4f48fa7a7ccae6abb2f4",
+    "semantic_hash": "97f7a394ffba4f48fa7a7ccae6abb2f4"
+  },
+  "src/components/common/FormtectureContactBlock.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.5326805,
+    "ast_hash": "507e5e4e2c8426294168c3aa70b314a8",
+    "semantic_hash": "507e5e4e2c8426294168c3aa70b314a8"
+  },
+  "src/components/common/HeroTitleInView.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.5327592,
+    "ast_hash": "08cf589a3096617449c0e4b7246d9e5e",
+    "semantic_hash": "08cf589a3096617449c0e4b7246d9e5e"
+  },
+  "src/components/common/ProjectCard.tsx": {
+    "mtime": 1796397741.8072376,
+    "seen": 1796397955.532853,
+    "ast_hash": "0dce368c7f7dc21438e02fd22402ae77",
+    "semantic_hash": "0dce368c7f7dc21438e02fd22402ae77"
+  },
+  "src/components/layout/BarPreloaderDOT.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5329325,
+    "ast_hash": "cde4e2f4bf7f7fee9e80ab40f7701f62",
+    "semantic_hash": "cde4e2f4bf7f7fee9e80ab40f7701f62"
+  },
+  "src/components/layout/CursorDotTrail.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5330117,
+    "ast_hash": "8e96e96c8f368d274fcb4ab22d842280",
+    "semantic_hash": "8e96e96c8f368d274fcb4ab22d842280"
+  },
+  "src/components/layout/DotGridBackground.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5330884,
+    "ast_hash": "4c91fea4303dad12744d3e14d19fa2c0",
+    "semantic_hash": "4c91fea4303dad12744d3e14d19fa2c0"
+  },
+  "src/components/layout/Footer.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5331662,
+    "ast_hash": "71ba1a4068cf18173486030193577bfe",
+    "semantic_hash": "71ba1a4068cf18173486030193577bfe"
+  },
+  "src/components/layout/Header.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5332363,
+    "ast_hash": "97d5c8df243c014c89b08e4b2b3f4272",
+    "semantic_hash": "97d5c8df243c014c89b08e4b2b3f4272"
+  },
+  "src/components/layout/PreloaderWrapper.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5333047,
+    "ast_hash": "0407bcba04871ab6410b12c996c2f199",
+    "semantic_hash": "0407bcba04871ab6410b12c996c2f199"
+  },
+  "src/components/layout/SmoothScroll.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5333762,
+    "ast_hash": "d33e83c143e7cbb08cf4068921e52541",
+    "semantic_hash": "d33e83c143e7cbb08cf4068921e52541"
+  },
+  "src/components/layout/StickyPageLayout.tsx": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5334475,
+    "ast_hash": "f61a53dace095ac8817a782972ef7c17",
+    "semantic_hash": "f61a53dace095ac8817a782972ef7c17"
+  },
+  "src/lib/animations.ts": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5335195,
+    "ast_hash": "92bb23c2da92ccea20e0d109f90fe3db",
+    "semantic_hash": "92bb23c2da92ccea20e0d109f90fe3db"
+  },
+  "src/styles/globals.css": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.533589,
+    "ast_hash": "e048d9b4533347d996235d1a967dfc21",
+    "semantic_hash": "e048d9b4533347d996235d1a967dfc21",
+    "ast_empty": true
+  },
+  "tsconfig.json": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5335908,
+    "ast_hash": "1dc8a9656a455d9d5dc876cb215d054a",
+    "semantic_hash": "1dc8a9656a455d9d5dc876cb215d054a"
+  },
+  "public/assets/aistudio/WhatsApp_Video_2026-12-04_at_8.11.36_PM_6e2e538a.mp4": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5336583,
+    "ast_hash": "f182a7b50cf555f75cb716e1e9203a73",
+    "semantic_hash": "f182a7b50cf555f75cb716e1e9203a73"
+  },
+  "public/assets/aistudio/WhatsApp_Video_2026-12-04_at_8.11.37_PM_daa2ca90.mp4": {
+    "mtime": 1796397741.8095095,
+    "seen": 1796397955.5337362,
+    "ast_hash": "35a1bd1857238f01afd4ad302305652b",
+    "semantic_hash": "35a1bd1857238f01afd4ad302305652b"
+  },
+  "public/projects/ignition-finance/ignition-finance-showcase.mp4": {
+    "mtime": 1796397741.772907,
+    "seen": 1796397955.5338066,
+    "ast_hash": "1ed1f6d9d8e825d73f2531a24b94a2dc",
+    "semantic_hash": "1ed1f6d9d8e825d73f2531a24b94a2dc"
+  },
+  "public/projects/leonardo-berselli-portfolio/leonardo-berselli-showcase.mp4": {
+    "mtime": 1796397741.7887597,
+    "seen": 1796397955.5338805,
+    "ast_hash": "fa27a3041f4c0763d75b7dce498285d9",
+    "semantic_hash": "fa27a3041f4c0763d75b7dce498285d9"
+  },
+  "public/videos/cosmos_1029327048.mp4": {
+    "mtime": 1796397741.7969477,
+    "seen": 1796397955.5339525,
+    "ast_hash": "f182a7b50cf555f75cb716e1e9203a73",
+    "semantic_hash": "f182a7b50cf555f75cb716e1e9203a73"
+  },
+  "public/videos/cosmos_2067680266.mp4": {
+    "mtime": 1796397741.7969477,
+    "seen": 1796397955.5340214,
+    "ast_hash": "54d4e4fcb1b9bd377fc0a33edcc2eb7b",
+    "semantic_hash": "54d4e4fcb1b9bd377fc0a33edcc2eb7b"
+  },
+  "public/videos/cosmos_236671030.mp4": {
+    "mtime": 1796397741.7969477,
+    "seen": 1796397955.5340886,
+    "ast_hash": "06bad4e5051f2c87a151a34853ab7b73",
+    "semantic_hash": "06bad4e5051f2c87a151a34853ab7b73"
+  },
+  "public/videos/cosmos_341236427.mp4": {
+    "mtime": 1796397741.7969477,
+    "seen": 1796397955.5341566,
+    "ast_hash": "35a1bd1857238f01afd4ad302305652b",
+    "semantic_hash": "35a1bd1857238f01afd4ad302305652b"
+  }
+}

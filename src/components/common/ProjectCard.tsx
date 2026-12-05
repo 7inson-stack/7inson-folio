@@ -1,0 +1,183 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+
+interface ProjectCardProps {
+  id: string;
+  title: string;
+  href: string;
+  imageSrc: string;
+  videoSrc: string;
+  tags: string[];
+}
+
+export default function ProjectCard({
+  id,
+  title,
+  href,
+  imageSrc,
+  videoSrc,
+  tags,
+}: ProjectCardProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cardRef = useRef<HTMLAnchorElement | null>(null);
+  const [isHovered, setIsHovered] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  // Mouse tilt / parallax springs matching chunk 0ik7o53axsp2s.js
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const springConfig = { stiffness: 240, damping: 22, mass: 0.1 };
+  const springX = useSpring(mx, springConfig);
+  const springY = useSpring(my, springConfig);
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (videoRef.current) {
+      videoRef.current.play().catch(() => {});
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (shouldReduceMotion || !cardRef.current) return;
+    if (typeof window !== "undefined" && !window.matchMedia("(pointer: fine)").matches) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const t = (e.clientX - rect.left) / rect.width - 0.5;
+    const n = (e.clientY - rect.top) / rect.height - 0.5;
+    mx.set(72 * t);
+    my.set(48 * n);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLAnchorElement>) => {
+    if (shouldReduceMotion || !cardRef.current) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const t = (touch.clientX - rect.left) / rect.width - 0.5;
+    const n = (touch.clientY - rect.top) / rect.height - 0.5;
+    mx.set(72 * t);
+    my.set(48 * n);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    mx.set(0);
+    my.set(0);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  };
+
+  return (
+    <motion.div
+      variants={{
+        initial: { opacity: 0, y: 24 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: 0.4,
+            ease: "easeOut",
+          },
+        },
+      }}
+      className="col-span-12 flex w-full flex-col gap-4 lg:col-span-6"
+    >
+      <Link
+        ref={cardRef}
+        data-project-card="true"
+        data-project-id={id}
+        className="group bg-[#1e1e1e] flex w-full flex-col p-4 pb-8 cursor-pointer select-none"
+        href={href}
+        onMouseEnter={handleMouseEnter}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onTouchStart={handleMouseEnter}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseLeave}
+        onTouchCancel={handleMouseLeave}
+      >
+        <motion.div
+          className="relative aspect-4/3 w-full overflow-hidden select-none"
+          initial={{ clipPath: "inset(14% 0% 0% 0%)", opacity: 0 }}
+          whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        >
+          {/* Static image overscaled to 1.1 for subtle parallax feeling */}
+          <div
+            className="pointer-events-none absolute inset-0 select-none transition-transform duration-500 ease-out"
+            style={{
+              filter: "blur(0px)",
+              transform: isHovered ? "scale(1.12)" : "scale(1.1)",
+            }}
+          >
+            <Image
+              alt={title}
+              draggable={false}
+              fill
+              className="pointer-events-none scale-[1.01] object-cover select-none"
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              src={imageSrc}
+            />
+          </div>
+
+          {/* Dark scrim overlay */}
+          <div
+            className={`bg-[#ffffff]/25 pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+              isHovered ? "opacity-100" : "opacity-0"
+            }`}
+            aria-hidden="true"
+          />
+
+          {/* Hover video mockup popup */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-2">
+            <div className="flex w-full items-center justify-center">
+              <motion.div
+                className="border-foreground bg-background relative aspect-2304/1302 w-[90%] overflow-hidden rounded-xs border transition-opacity duration-200"
+                style={{
+                  x: springX,
+                  y: springY,
+                  opacity: isHovered ? 1 : 0,
+                  scale: isHovered ? 1 : 0.96,
+                }}
+              >
+                <video
+                  ref={videoRef}
+                  src={videoSrc}
+                  muted
+                  playsInline
+                  loop
+                  preload="metadata"
+                  className="size-full object-cover"
+                  aria-hidden="true"
+                />
+              </motion.div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Info footer */}
+        <div className="text-foreground mt-6 flex items-start justify-between gap-4 sm:mt-8">
+          <h3 className="text-section min-w-0 flex-1 font-normal">
+            {title}
+          </h3>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            {tags.map((tag) => (
+              <span
+                key={tag}
+                className="text-caption md:text-body uppercase text-neutral"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      </Link>
+    </motion.div>
+  );
+}
