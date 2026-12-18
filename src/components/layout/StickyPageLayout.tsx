@@ -54,7 +54,7 @@ export default function StickyPageLayout({
         className="sticky z-0 mx-auto flex w-full max-w-480 flex-col gap-0"
         style={{ top: topStyle }}
       >
-        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-y-0 -inset-x-4 z-0 overflow-hidden" aria-hidden="true">
           <DotGridBackground
             dotColor={theme === "light" ? "rgba(10, 10, 10, 0.16)" : "rgba(255, 255, 255, 0.22)"}
             dotSize={2}

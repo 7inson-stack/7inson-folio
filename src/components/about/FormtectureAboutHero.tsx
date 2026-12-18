@@ -41,7 +41,7 @@ export default function FormtectureAboutHero() {
         {/* MAIN UPPER CONTENT (91.0% height): Left fills remaining width / Right locked to portrait ratio on Desktop and 33% on Tablet */}
         <div className="grid flex-[910] min-h-0 w-full md:grid-cols-[minmax(0,1fr)_43.5%] lg:grid-cols-[minmax(0,1fr)_calc(76.5svh*434/772/var(--scale-factor,0.75))]">
           {/* LEFT COLUMN: 41.5% Identity / 49.5% Introduction+CTA */}
-          <div className="flex h-full min-h-0 flex-col border-r-[1.5px] border-[#0a0a0a]">
+          <div className="flex h-full min-h-0 flex-col border-r border-[#0a0a0a]">
             {/* TOP IDENTITY AREA (41.5% of viewport = 415/910 of upper area) */}
             <div className="flex flex-[415] min-h-0 flex-col items-end justify-end pr-6 xl:pr-8 pl-6 pt-[68px] md:max-lg:pt-[56px] md:max-lg:px-5 pb-[clamp(0.45rem,1svh,0.85rem)]">
               <ParticleTextHeading
@@ -52,7 +52,7 @@ export default function FormtectureAboutHero() {
             </div>
 
             {/* HORIZONTAL DIVIDER 1 (Main Left Column) */}
-            <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+            <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
 
             {/* INTRODUCTION + CTA AREA (49.5% of viewport = 495/910 of upper area) */}
             <div className="flex flex-[495] min-h-0 flex-col justify-end pl-4 xl:pl-6 pr-6 md:max-lg:px-5 pt-8 pb-[clamp(1.25rem,2.6svh,2.25rem)]">
@@ -90,12 +90,12 @@ export default function FormtectureAboutHero() {
             <div className="flex flex-[145] md:max-lg:flex-[340] min-h-0 flex-col items-end justify-end px-4 xl:px-5 pt-[60px] pb-2" />
 
             {/* RIGHT SIDEBAR HORIZONTAL DIVIDER */}
-            <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+            <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
 
             {/* PORTRAIT AREA (76.5% of viewport = 765/910 of upper area, 434:772 locked; ~57% on tablet) */}
             <div
               data-sound="click"
-              className="relative flex-[765] md:max-lg:flex-[570] min-h-0 w-full overflow-hidden bg-[#f0f0f0] cursor-pointer"
+              className="relative flex-[765] md:max-lg:flex-[570] min-h-0 w-full overflow-hidden bg-foreground cursor-pointer"
             >
               <div className="relative size-full overflow-hidden">
                 <Image
@@ -112,7 +112,7 @@ export default function FormtectureAboutHero() {
         </div>
 
         {/* FULL-WIDTH HORIZONTAL DIVIDER ABOVE BOTTOM FOOTER */}
-        <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+        <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
 
         {/* FULL-WIDTH BOTTOM FOOTER (9.0% height, spans underneath BOTH columns) */}
         <div className="flex flex-[90] min-h-[58px] xl:min-h-[72px] w-full items-center justify-between px-4 xl:px-6 py-2">
@@ -185,7 +185,7 @@ export default function FormtectureAboutHero() {
         <div className="flex flex-col w-[calc(100%+2rem)] -mx-4 min-h-[68svh] relative">
           <div className="grid flex-1 min-h-0 w-full grid-cols-[minmax(0,1fr)_27%]">
             {/* LEFT COLUMN: Top Identity (Jinson Samuel.) + Divider + Bottom Intro (Hey. + CTA) */}
-            <div className="flex h-full min-h-0 flex-col border-r-[1.5px] border-[#0a0a0a]">
+            <div className="flex h-full min-h-0 flex-col border-r border-[#0a0a0a]">
               {/* TOP IDENTITY AREA */}
               <div className="flex flex-[42] min-h-0 flex-col items-end justify-end pr-2.5 pl-3 pt-[110px] pb-4">
                 <ParticleTextHeading
@@ -196,7 +196,7 @@ export default function FormtectureAboutHero() {
               </div>
 
               {/* HORIZONTAL DIVIDER 1 (Main Left Column) */}
-              <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+              <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
 
               {/* INTRODUCTION + CTA AREA */}
               <div className="flex flex-[58] min-h-0 flex-col justify-end px-3 pt-10 pb-6">
@@ -237,13 +237,13 @@ export default function FormtectureAboutHero() {
             {/* RIGHT SIDEBAR COLUMN */}
             <div className="flex h-full min-h-0 flex-col">
               <div className="flex-[28] min-h-0" />
-              <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+              <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
               <div className="flex-[72] min-h-0" />
             </div>
           </div>
 
           {/* BOTTOM HORIZONTAL DIVIDER */}
-          <div aria-hidden="true" className="h-[1.5px] w-full shrink-0 bg-[#0a0a0a]" />
+          <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
         </div>
 
         {/* =========================================================
