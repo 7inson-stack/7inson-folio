@@ -9,7 +9,6 @@ interface SingleEyeProps {
   catchlightColor: string;
   isBlinking: boolean;
   prefersReduced: boolean;
-  paused: boolean;
 }
 
 function SingleEye({
@@ -18,48 +17,26 @@ function SingleEye({
   catchlightColor,
   isBlinking,
   prefersReduced,
-  paused,
 }: SingleEyeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const centerRef = useRef<{ cx: number; cy: number } | null>(null);
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
 
   // Smooth spring interpolation to avoid jitter
-  const x = useSpring(rawX, { stiffness: 240, damping: 24, mass: 0.35 });
-  const y = useSpring(rawY, { stiffness: 240, damping: 24, mass: 0.35 });
+  const x = useSpring(rawX, { stiffness: 220, damping: 22, mass: 0.35 });
+  const y = useSpring(rawY, { stiffness: 220, damping: 22, mass: 0.35 });
 
   useEffect(() => {
-    if (prefersReduced || paused) return;
-
-    const updateCenter = () => {
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        centerRef.current = {
-          cx: rect.left + rect.width / 2,
-          cy: rect.top + rect.height / 2,
-        };
-      }
-    };
-
-    updateCenter();
-
-    const el = containerRef.current;
-    const ro =
-      el && typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(updateCenter)
-        : null;
-    if (el && ro) ro.observe(el);
+    if (prefersReduced) return;
 
     const handleMove = (clientX: number, clientY: number) => {
-      if (!centerRef.current) updateCenter();
-      const center = centerRef.current;
-      if (!center) return;
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
 
-      const dx = clientX - center.cx;
-      const dy = clientY - center.cy;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
       const angle = Math.atan2(dy, dx);
       const dist = Math.hypot(dx, dy);
 
@@ -79,14 +56,11 @@ function SingleEye({
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("resize", updateCenter, { passive: true });
     return () => {
-      ro?.disconnect();
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("resize", updateCenter);
     };
-  }, [prefersReduced, paused, rawX, rawY]);
+  }, [prefersReduced, rawX, rawY]);
 
   return (
     <motion.div
@@ -129,15 +103,12 @@ interface InteractiveEyesProps {
   scale?: number;
   /** "default" = cream/white sclera with dark pupils; "white" = high-contrast white eyes for OLED black menu */
   variant?: "default" | "white";
-  /** Pause pupil tracking and blinking when hidden */
-  paused?: boolean;
   className?: string;
 }
 
 export default function InteractiveEyes({
   scale = 1,
   variant = "default",
-  paused = false,
   className = "",
 }: InteractiveEyesProps) {
   const prefersReduced = useReducedMotion() ?? false;
@@ -145,15 +116,11 @@ export default function InteractiveEyes({
 
   // Natural randomized blinking (non-robotic intervals with occasional double-blink)
   useEffect(() => {
-    if (prefersReduced || paused) {
-      setIsBlinking(false);
-      return;
-    }
+    if (prefersReduced) return;
     let disposed = false;
     let t1: ReturnType<typeof setTimeout>;
     let t2: ReturnType<typeof setTimeout>;
     let t3: ReturnType<typeof setTimeout>;
-    let t4: ReturnType<typeof setTimeout>;
 
     const scheduleBlink = () => {
       const nextDelay = 2400 + Math.random() * 3600;
@@ -169,7 +136,7 @@ export default function InteractiveEyes({
             t3 = setTimeout(() => {
               if (disposed) return;
               setIsBlinking(true);
-              t4 = setTimeout(() => {
+              setTimeout(() => {
                 if (!disposed) setIsBlinking(false);
                 scheduleBlink();
               }, 110);
@@ -187,9 +154,8 @@ export default function InteractiveEyes({
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
-      clearTimeout(t4);
     };
-  }, [prefersReduced, paused]);
+  }, [prefersReduced]);
 
   const scleraColor = variant === "white" ? "#FFFFFF" : "rgb(255, 254, 253)";
   const pupilColor = variant === "white" ? "#0A0A0A" : "rgb(12, 12, 12)";
@@ -216,7 +182,6 @@ export default function InteractiveEyes({
           catchlightColor={catchlightColor}
           isBlinking={isBlinking}
           prefersReduced={prefersReduced}
-          paused={paused}
         />
         <SingleEye
           scleraColor={scleraColor}
@@ -224,7 +189,6 @@ export default function InteractiveEyes({
           catchlightColor={catchlightColor}
           isBlinking={isBlinking}
           prefersReduced={prefersReduced}
-          paused={paused}
         />
       </div>
     </div>
