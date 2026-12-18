@@ -4,7 +4,7 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePreloaderRevealed } from "@/components/layout/SmoothScroll";
 
-export type RevealVariant = "curtain-up" | "curtain-left" | "stagger-tile";
+type RevealVariant = "curtain-up" | "curtain-left" | "stagger-tile";
 
 interface RevealImageProps {
   children: React.ReactNode;
@@ -20,21 +20,21 @@ const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const VARIANT_STATES: Record<
   RevealVariant,
   {
-    initial: { clipPath: string; scale: number; opacity: number };
-    visible: { clipPath: string; scale: number; opacity: number };
+    initial: { opacity: number; y: number };
+    visible: { opacity: number; y: number };
   }
 > = {
   "curtain-up": {
-    initial: { clipPath: "inset(100% 0% 0% 0%)", scale: 1.07, opacity: 0.4 },
-    visible: { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1 },
+    initial: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
   },
   "curtain-left": {
-    initial: { clipPath: "inset(0% 100% 0% 0%)", scale: 1.05, opacity: 0.5 },
-    visible: { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1 },
+    initial: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
   },
   "stagger-tile": {
-    initial: { clipPath: "inset(18% 0% 0% 0%)", scale: 1.06, opacity: 0 },
-    visible: { clipPath: "inset(0% 0% 0% 0%)", scale: 1, opacity: 1 },
+    initial: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
   },
 };
 
@@ -73,7 +73,7 @@ export default function RevealImage({
       className={className}
       initial={states.initial}
       whileInView={states.visible}
-      viewport={{ once: true, amount: 0.16 }}
+      viewport={{ once: true, amount: "some" }}
       transition={{ duration, delay, ease: EASE_OUT_EXPO }}
     >
       {children}

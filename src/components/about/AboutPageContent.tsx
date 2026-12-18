@@ -23,7 +23,7 @@ export default function AboutPageContent() {
         {/* Tech Stack & How I Work Section */}
         <section
           id="tech-stack-section"
-          className="flex min-h-screen max-md:min-h-svh w-full flex-col justify-center gap-20 pt-12 pb-10 max-md:py-16 md:pb-64"
+          className="flex min-h-screen max-md:min-h-0 w-full flex-col justify-center gap-20 max-md:gap-14 pt-12 md:max-lg:pt-20 lg:pt-40 pb-10 max-md:pt-10 max-md:pb-16 md:pb-24 lg:pb-28"
         >
           {/* Tech Stack */}
           <TechStackSection />

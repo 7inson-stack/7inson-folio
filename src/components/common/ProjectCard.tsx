@@ -162,15 +162,15 @@ export default function ProjectCard({
         </motion.div>
 
         {/* Info footer */}
-        <div className="text-foreground mt-6 flex items-start justify-between gap-4 sm:mt-8">
-          <h3 className="text-section min-w-0 flex-1 font-normal">
+        <div className="text-foreground mt-6 max-sm:mt-4 flex items-start justify-between gap-4 max-sm:gap-3 sm:mt-8">
+          <h3 className="text-section max-sm:text-[1.125rem] min-w-0 flex-1 font-normal">
             {title}
           </h3>
           <div className="flex shrink-0 flex-col items-end gap-1">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="text-caption md:text-body uppercase text-neutral"
+                className="text-caption max-sm:text-[12px] md:text-body uppercase text-neutral"
               >
                 {tag}
               </span>

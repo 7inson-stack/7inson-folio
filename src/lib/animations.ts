@@ -64,29 +64,3 @@ export function listVariants(
     },
   };
 }
-
-export const itemVariants: Variants = {
-  initial: {
-    opacity: 0,
-    y: motionTokens.distance.base,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: motionTokens.duration.smooth,
-      ease: motionTokens.easing.standard,
-    },
-  },
-};
-
-export const fadeVariants: Variants = {
-  initial: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      duration: motionTokens.duration.smooth,
-      ease: motionTokens.easing.standard,
-    },
-  },
-};

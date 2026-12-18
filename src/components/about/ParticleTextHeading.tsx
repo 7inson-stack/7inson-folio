@@ -10,7 +10,7 @@ import React, { useEffect, useRef, useState } from "react";
  * Reference: https://framer.com/m/Partical-Effects-dpsDEx.js@FbwXFuffXbgf70vseDMe
  */
 
-const MAX_PARTICLES = 18000;
+const MAX_PARTICLES = 26000;
 const MAX_CANVAS_PIXELS = 8e6;
 
 interface Particle {
@@ -21,6 +21,7 @@ interface Particle {
   tx: number;
   ty: number;
   phase: number;
+  isAccent?: boolean;
 }
 
 interface ParticleTextHeadingProps {
@@ -34,11 +35,13 @@ interface ParticleTextHeadingProps {
   maxDPR?: number;
   scaleX?: number;
   scaleY?: number;
+  variant?: "default" | "desktop-hero";
+  suffix?: React.ReactNode;
+  accentDot?: boolean;
 }
 
 export default function ParticleTextHeading({
   text = "JINSON SAMUEL",
-  density = 4,
   speed = 1,
   pointerRadius = 110,
   pointerStrength = 1,
@@ -46,6 +49,9 @@ export default function ParticleTextHeading({
   maxDPR = 1.5,
   scaleX = 1.32,
   scaleY = 1.24,
+  variant = "default",
+  suffix,
+  accentDot = false,
 }: ParticleTextHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const spanRef = useRef<HTMLSpanElement>(null);
@@ -70,6 +76,7 @@ export default function ParticleTextHeading({
     let width = 0;
     let height = 0;
     let particles: Particle[] = [];
+    let vectorCanvas: HTMLCanvasElement | null = null;
 
     const reduceMotion =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -103,7 +110,10 @@ export default function ParticleTextHeading({
       }
 
       const metrics = measureCtx.measureText(text);
-      const strokeThickness = fontSize * 0.042;
+      const isDesktopHeroVariant = variant === "desktop-hero";
+      const baseScaleX = isDesktopHeroVariant ? 1 : scaleX;
+      const baseScaleY = isDesktopHeroVariant ? 1 : scaleY;
+      const strokeThickness = isDesktopHeroVariant ? 0 : fontSize * 0.042;
       const rawTextWidth =
         Math.max(
           metrics.width,
@@ -112,31 +122,51 @@ export default function ParticleTextHeading({
         strokeThickness +
         fontSize * 0.08;
 
-      // Fit within the heading container if scaleX would otherwise clip outer letters
-      const maxAvailableWidth = Math.max(headingRect.width, window.innerWidth - 16);
-      const effectiveScaleX =
-        rawTextWidth * scaleX > maxAvailableWidth
-          ? Math.max(1, (maxAvailableWidth * 0.96) / rawTextWidth)
-          : scaleX;
+      // Account for ancestor CSS transforms (e.g. .scale-wrapper 0.75x on desktop)
+      const domScale = span.offsetWidth > 0 ? spanRect.width / span.offsetWidth : 1;
+      const headingCssWidth = heading.offsetWidth > 0 ? heading.offsetWidth : headingRect.width / domScale;
 
-      const renderedWidth = Math.max(spanRect.width, rawTextWidth * effectiveScaleX);
+      // Fit within the heading container so outer letters never clip on mobile or desktop
+      const isMobile = window.innerWidth < 768;
+      const padX = isMobile ? 6 : Math.round(Math.max(24, fontSize * 0.35));
+      const textEl = span.querySelector('[data-particle-text="true"]') as HTMLElement | null;
+      const textRect = textEl?.getBoundingClientRect();
+      const dotEl = accentDot
+        ? (span.querySelector('[data-accent-dot="true"]') as HTMLElement | null)
+        : null;
+      const dotRect = dotEl?.getBoundingClientRect();
+      const dotCssWidth = dotRect ? dotRect.width / domScale : 0;
+      const extraDotWidth = dotCssWidth > 0 ? dotCssWidth + fontSize * 0.08 : 0;
+      const maxAvailableWidth =
+        isMobile || isDesktopHeroVariant
+          ? Math.max(200, headingCssWidth - padX * 2 - extraDotWidth)
+          : Math.max(headingCssWidth, window.innerWidth - 16);
+      const effectiveScaleX =
+        rawTextWidth * baseScaleX > maxAvailableWidth
+          ? (maxAvailableWidth * 0.98) / rawTextWidth
+          : baseScaleX;
+      const effectiveScaleY =
+        isMobile || isDesktopHeroVariant
+          ? effectiveScaleX * (baseScaleY / baseScaleX)
+          : baseScaleY;
+
+      const renderedWidth = Math.max(span.offsetWidth, rawTextWidth * effectiveScaleX + extraDotWidth);
       const rawTextHeight =
         (metrics.actualBoundingBoxAscent ?? fontSize * 0.8) +
         (metrics.actualBoundingBoxDescent ?? fontSize * 0.2) +
         strokeThickness +
         fontSize * 0.12;
-      const renderedHeight = Math.max(spanRect.height, rawTextHeight * scaleY);
+      const renderedHeight = Math.max(span.offsetHeight, rawTextHeight * effectiveScaleY);
 
-      // Generous padding so no glyph edge or repelled particle is ever cropped
-      const padX = Math.round(Math.max(20, fontSize * 0.35));
-      const padY = Math.round(Math.max(24, renderedHeight * 0.32));
+      // Generous padding on desktop; tight safe padding on mobile so canvas never crosses frame
+      const padY = Math.round(Math.max(16, renderedHeight * 0.28));
 
       width = Math.ceil(renderedWidth + padX * 2);
       height = Math.ceil(renderedHeight + padY * 2);
 
       const dpr = Math.min(
         window.devicePixelRatio || 1,
-        Math.max(1, maxDPR),
+        isMobile ? 2 : Math.max(1, maxDPR),
         Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, width * height))
       );
 
@@ -153,10 +183,27 @@ export default function ParticleTextHeading({
       const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
       if (!sampleCtx) return;
 
+      // High-DPI vector snapshot for razor-sharp curves & edges at rest
+      const offscreenVector = isDesktopHeroVariant ? document.createElement("canvas") : null;
+      if (offscreenVector) {
+        offscreenVector.width = canvas.width;
+        offscreenVector.height = canvas.height;
+      }
+      const vCtx = offscreenVector?.getContext("2d");
+      if (vCtx) {
+        vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      const textCenterX = textRect
+        ? (textRect.left - spanRect.left + textRect.width / 2) / domScale + padX
+        : width / 2;
+      const textCenterY = textRect
+        ? (textRect.top - spanRect.top + textRect.height / 2) / domScale + padY
+        : height / 2;
       sampleCtx.clearRect(0, 0, width, height);
       sampleCtx.save();
-      sampleCtx.translate(width / 2, height / 2);
-      sampleCtx.scale(effectiveScaleX, scaleY);
+      sampleCtx.translate(textCenterX, textCenterY);
+      sampleCtx.scale(effectiveScaleX, effectiveScaleY);
 
       sampleCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
       sampleCtx.textAlign = "center";
@@ -176,45 +223,70 @@ export default function ParticleTextHeading({
           wordSpacing;
       }
 
-      sampleCtx.strokeText(text, 0, 0);
+      if (!isDesktopHeroVariant) {
+        sampleCtx.strokeText(text, 0, 0);
+      }
       sampleCtx.fillText(text, 0, 0);
       sampleCtx.restore();
 
       const pixels = sampleCtx.getImageData(0, 0, width, height).data;
 
-      // Precision grid spacing: denser coverage inside bolder strokes without enlarging dots
-      const targetStep =
-        width < 520
-          ? Math.max(2, Math.round(fontSize / 16))
-          : Math.max(4, Math.round(fontSize / 24));
+      // Precision integer grid spacing; on desktop hero keep fine 2px grid without inflating from empty box area
+      const targetStep = isDesktopHeroVariant
+        ? 2
+        : width < 520
+        ? Math.max(2, Math.round(fontSize / 14))
+        : Math.max(4, Math.round(fontSize / 24));
       let sampleStep = targetStep;
-      while (
-        Math.ceil(width / sampleStep) * Math.ceil(height / sampleStep) >
-        MAX_PARTICLES
-      ) {
-        sampleStep++;
+      if (!isDesktopHeroVariant) {
+        while (
+          Math.ceil(width / sampleStep) * Math.ceil(height / sampleStep) >
+          MAX_PARTICLES
+        ) {
+          sampleStep += 1;
+        }
       }
 
-      // Crisp, well-defined dot radius (~74% of grid step, ~26% uniform spacing)
-      particleRadiusRef.current = Math.max(0.8, sampleStep * 0.37);
+      // Seamless overlap on desktop hero for razor-sharp curves & edges
+      particleRadiusRef.current = Math.max(
+        0.75,
+        sampleStep * (isDesktopHeroVariant ? 0.56 : 0.38)
+      );
 
-      const cols = Math.ceil(width / sampleStep);
-      const rows = Math.ceil(height / sampleStep);
+      const cols = Math.floor(width / sampleStep);
+      const rows = Math.floor(height / sampleStep);
       const grid = new Uint8Array(cols * rows);
 
-      // Strict alpha threshold (>= 210) eliminates anti-aliased fringe dots
+      // Center grid over the rasterized text so strokes align symmetrically
+      const offsetX = Math.floor((width - cols * sampleStep) / 2);
+      const offsetY = Math.floor((height - rows * sampleStep) / 2);
+
+      // Area-averaged cell sampling eliminates single-pixel aliasing gaps on curves & diagonals
       for (let row = 0; row < rows; row++) {
-        const sy = Math.min(height - 1, row * sampleStep);
+        const cy = offsetY + row * sampleStep;
         for (let col = 0; col < cols; col++) {
-          const sx = Math.min(width - 1, col * sampleStep);
-          const alpha = pixels[(sy * width + sx) * 4 + 3];
-          if (alpha >= 210) {
+          const cx = offsetX + col * sampleStep;
+          const x0 = Math.max(0, cx);
+          const y0 = Math.max(0, cy);
+          const x1 = Math.min(width - 1, cx + Math.max(1, sampleStep - 1));
+          const y1 = Math.min(height - 1, cy + Math.max(1, sampleStep - 1));
+
+          let alphaSum = 0;
+          let count = 0;
+          for (let sy = y0; sy <= y1; sy++) {
+            for (let sx = x0; sx <= x1; sx++) {
+              alphaSum += pixels[(sy * width + sx) * 4 + 3];
+              count++;
+            }
+          }
+          const alphaThreshold = isDesktopHeroVariant ? 128 : 155;
+          if (count > 0 && alphaSum / count >= alphaThreshold) {
             grid[row * cols + col] = 1;
           }
         }
       }
 
-      // Prune isolated boundary protrusions using orthogonal + 8-neighbor contour check
+      // Prune only truly isolated specks; preserve clean curves, diagonals, and corners
       const nextParticles: Particle[] = [];
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -232,16 +304,16 @@ export default function ParticleTextHeading({
           if (row < rows - 1 && col > 0 && grid[(row + 1) * cols + (col - 1)]) diagonalNeighbors++;
           if (row < rows - 1 && col < cols - 1 && grid[(row + 1) * cols + (col + 1)]) diagonalNeighbors++;
 
-          // Keep solid interior/corner dots; strip stray 1-dot bumps on curves
-          if (orthogonalNeighbors < 2) continue;
-          if (orthogonalNeighbors === 2 && diagonalNeighbors < 2) continue;
+          if (orthogonalNeighbors === 0) continue;
+          if (orthogonalNeighbors === 1 && diagonalNeighbors === 0) continue;
 
-          const tx = col * sampleStep;
-          const ty = row * sampleStep;
+          const tx = offsetX + col * sampleStep + sampleStep * 0.5;
+          const ty = offsetY + row * sampleStep + sampleStep * 0.5;
           const angle = Math.random() * Math.PI * 2;
-          const distance = reduceMotion
-            ? 0
-            : Math.hypot(width, height) * (0.03 + Math.random() * 0.06);
+          const distance =
+            reduceMotion || isDesktopHeroVariant
+              ? 0
+              : Math.hypot(width, height) * (0.03 + Math.random() * 0.06);
 
           nextParticles.push({
             x: tx + Math.cos(angle) * distance,
@@ -253,6 +325,64 @@ export default function ParticleTextHeading({
             phase: Math.random() * Math.PI * 2,
           });
         }
+      }
+
+      // Sample the orange accent dot into orange particles at its exact unscaled DOM coordinates
+      if (dotRect && dotCssWidth > 2) {
+        const dotCenterX = (dotRect.left - spanRect.left + dotRect.width / 2) / domScale + padX;
+        const dotCenterY = (dotRect.top - spanRect.top + dotRect.height / 2) / domScale + padY;
+        const dotRadius = dotCssWidth / 2;
+        const minX = Math.floor(dotCenterX - dotRadius);
+        const maxX = Math.ceil(dotCenterX + dotRadius);
+        const minY = Math.floor(dotCenterY - dotRadius);
+        const maxY = Math.ceil(dotCenterY + dotRadius);
+        for (let py = minY; py <= maxY; py += sampleStep) {
+          for (let px = minX; px <= maxX; px += sampleStep) {
+            const dx = px - dotCenterX;
+            const dy = py - dotCenterY;
+            if (dx * dx + dy * dy <= dotRadius * dotRadius) {
+              nextParticles.push({
+                x: px,
+                y: py,
+                vx: 0,
+                vy: 0,
+                tx: px,
+                ty: py,
+                phase: Math.random() * Math.PI * 2,
+                isAccent: true,
+              });
+            }
+          }
+        }
+        if (vCtx) {
+          vCtx.save();
+          vCtx.fillStyle = "#ff4500";
+          vCtx.beginPath();
+          vCtx.arc(dotCenterX, dotCenterY, dotRadius, 0, Math.PI * 2);
+          vCtx.fill();
+          vCtx.restore();
+        }
+      }
+
+      if (vCtx && offscreenVector) {
+        vCtx.save();
+        vCtx.translate(textCenterX, textCenterY);
+        vCtx.scale(effectiveScaleX, effectiveScaleY);
+        vCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+        vCtx.textAlign = "center";
+        vCtx.textBaseline = "middle";
+        vCtx.fillStyle = "#080808";
+        if ("letterSpacing" in vCtx && letterSpacing && letterSpacing !== "normal") {
+          (vCtx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
+            letterSpacing;
+        }
+        if ("wordSpacing" in vCtx && wordSpacing && wordSpacing !== "normal") {
+          (vCtx as CanvasRenderingContext2D & { wordSpacing: string }).wordSpacing =
+            wordSpacing;
+        }
+        vCtx.fillText(text, 0, 0);
+        vCtx.restore();
+        vectorCanvas = offscreenVector;
       }
 
       particles = nextParticles;
@@ -363,7 +493,7 @@ export default function ParticleTextHeading({
       const radiusPx = particleRadiusRef.current;
       const wobble = reduceMotion ? 0 : drift;
 
-      context.beginPath();
+      let allSettled = true;
       for (const particle of particles) {
         const dx = particle.x - pointerX;
         const dy = particle.y - pointerY;
@@ -409,15 +539,35 @@ export default function ParticleTextHeading({
           particle.y = particle.ty;
           particle.vx = 0;
           particle.vy = 0;
-        }
-
-        if (radiusPx > 0.05) {
-          context.moveTo(particle.x + radiusPx, particle.y);
-          context.arc(particle.x, particle.y, radiusPx, 0, Math.PI * 2);
+        } else {
+          allSettled = false;
         }
       }
-      context.fillStyle = "#000000";
-      context.fill();
+      if (variant === "desktop-hero" && allSettled && vectorCanvas) {
+        context.drawImage(vectorCanvas, 0, 0, width, height);
+      } else if (radiusPx > 0.05) {
+        context.beginPath();
+        for (const particle of particles) {
+          if (!particle.isAccent) {
+            context.moveTo(particle.x + radiusPx, particle.y);
+            context.arc(particle.x, particle.y, radiusPx, 0, Math.PI * 2);
+          }
+        }
+        context.fillStyle = "#000000";
+        context.fill();
+
+        if (accentDot) {
+          context.beginPath();
+          for (const particle of particles) {
+            if (particle.isAccent) {
+              context.moveTo(particle.x + radiusPx, particle.y);
+              context.arc(particle.x, particle.y, radiusPx, 0, Math.PI * 2);
+            }
+          }
+          context.fillStyle = "#ff4500";
+          context.fill();
+        }
+      }
     };
 
     animationFrame = requestAnimationFrame(render);
@@ -437,27 +587,51 @@ export default function ParticleTextHeading({
     };
   }, [text, speed, pointerRadius, pointerStrength, drift, maxDPR, scaleX, scaleY]);
 
+  const isDesktopHero = variant === "desktop-hero";
+
   return (
     <h1
       ref={headingRef}
       aria-label={text}
-      className="font-akzidenz font-black w-full text-center uppercase leading-[0.9] [word-spacing:0.22em] text-[#000000] whitespace-nowrap flex items-baseline justify-center z-10 relative overflow-visible"
+      className={`whitespace-nowrap flex items-baseline z-10 relative overflow-visible ${
+        isDesktopHero
+          ? "w-full justify-end text-right font-sans text-[clamp(5.25rem,min(8.6vw,15svh),11.5rem)] md:max-lg:text-[clamp(2.85rem,5.4vw,4.15rem)] max-md:text-[clamp(1.65rem,7vw,2.35rem)] font-normal tracking-[0.02em] [word-spacing:0.12em] leading-[0.88] text-[#080808]"
+          : "font-akzidenz font-black w-full uppercase leading-[0.9] [word-spacing:0.22em] text-[#000000] text-center max-md:text-right justify-center max-md:justify-end"
+      }`}
     >
-      {/* Preserves exact typography metrics, layout box, and text selection */}
-      <span
-        ref={spanRef}
-        className={`inline-block origin-center scale-x-[1.32] scale-y-[1.24] text-[clamp(1.6rem,7.6vw,10.2rem)] md:max-lg:text-[clamp(4.6rem,9.6vw,6.4rem)] tracking-[0.015em] [-webkit-text-stroke:0.02em_#000000] select-text ${
-          particlesReady ? "opacity-0" : "opacity-100"
-        }`}
-      >
-        {text}
+      <span className="relative inline-block">
+        {/* Preserves exact typography metrics, layout box, and text selection */}
+        <span
+          ref={spanRef}
+          className={`inline-flex items-baseline select-text ${
+            isDesktopHero
+              ? "origin-right"
+              : "origin-center max-md:origin-right scale-x-[1.32] scale-y-[1.24] tracking-[0.015em] [-webkit-text-stroke:0.02em_#000000] text-[clamp(1.6rem,7.6vw,10.2rem)] max-md:text-[clamp(1.65rem,7.2vw,2.45rem)] md:max-lg:text-[clamp(4.6rem,9.6vw,6.4rem)]"
+          } ${
+            particlesReady ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          <span data-particle-text="true">{text}</span>
+          {accentDot && (
+            <span
+              data-accent-dot="true"
+              className="ml-[0.03em] inline-block size-[0.22em] rounded-full bg-accent shrink-0 align-baseline"
+              aria-hidden="true"
+            />
+          )}
+        </span>
+        {/* Particle-rendered letterforms aligned directly over the heading */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${
+            isDesktopHero
+              ? "left-1/2 -translate-x-1/2"
+              : "left-1/2 max-md:left-auto max-md:right-0 -translate-x-1/2 max-md:translate-x-0"
+          }`}
+        />
       </span>
-      {/* Particle-rendered letterforms aligned directly over the heading */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-      />
+      {suffix}
     </h1>
   );
 }

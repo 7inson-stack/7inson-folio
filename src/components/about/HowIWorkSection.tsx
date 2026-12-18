@@ -4,11 +4,12 @@ import Image from "next/image";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, useMotionValue, useSpring, useTransform, MotionValue } from "framer-motion";
 import { Pause, Play } from "lucide-react";
+import { AnimatedText } from "@/components/common/MotionPrimitives";
 
-export const WORK_WORDS = ["Obsess", "Design", "Code", "Ship"] as const;
-export type WorkWord = typeof WORK_WORDS[number];
+const WORK_WORDS = ["Obsess", "Design", "Code", "Ship"] as const;
+type WorkWord = typeof WORK_WORDS[number];
 
-export const WORK_VIDEOS: Record<WorkWord, string> = {
+const WORK_VIDEOS: Record<WorkWord, string> = {
   Obsess: "/assets/aistudio/WhatsApp_Video_2026-12-04_at_8.11.36_PM_6e2e538a.mp4",
   Design: "/videos/cosmos_236671030.mp4",
   Code: "/videos/cosmos_2067680266.mp4",
@@ -305,6 +306,7 @@ export default function HowIWorkSection() {
           {/* Interactive Video Container */}
           <motion.div
             ref={panelRef}
+            data-sound="click"
             className="bg-card-dark relative col-span-4 aspect-3/4 w-full cursor-pointer overflow-hidden sm:col-span-5 sm:col-start-1 md:col-span-4 md:col-start-5 md:aspect-3/4 lg:col-span-3 lg:col-start-8 lg:aspect-auto lg:h-full lg:cursor-default xl:col-span-3 xl:col-start-10"
             onClick={advanceNextWord}
             initial={{ opacity: 0, y: 24 }}
@@ -356,20 +358,17 @@ export default function HowIWorkSection() {
         {/* Bottom Content Row: Text Paragraph (Left) + Stacked Words (Right) */}
         <div className="grid w-full grid-cols-4 gap-x-4 gap-y-8 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12">
           {/* Left Paragraph */}
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: "easeOut" }}
-            className="text-[41.824799999999996px] max-md:text-[30.824800000000003px] text-left pb-[1px] text-background col-span-4 sm:col-span-5 sm:col-start-1 md:col-span-7 md:col-start-1 lg:col-span-7 xl:col-span-6"
-          >
-            Most of my time goes into the parts nobody sees — decisions, tradeoffs, things that get cut. What ships is what survives that process. I handle design and development together, which means faster decisions and fewer misunderstandings.
-          </motion.p>
+          <AnimatedText
+            as="p"
+            text="Most of my work is about turning ideas into things that work — from thoughtful design to functional development. I bring together full-stack development, AI tools, and automation to build websites, applications, and intelligent solutions. I focus on making every detail purposeful, every interaction seamless, and every idea real."
+            stagger={0.018}
+            className="text-[41.824799999999996px] max-md:text-[30.824800000000003px] md:max-lg:text-[26px] md:max-lg:pr-6 text-left pb-[1px] text-background col-span-4 sm:col-span-5 sm:col-start-1 md:col-span-6 md:col-start-1 lg:col-span-7 xl:col-span-8 xl:pr-12"
+          />
 
           {/* Right-Side Typography Stack */}
           <div
             ref={wordListRef}
-            className="hidden flex-col items-start gap-1 lg:col-span-3 lg:col-start-8 lg:flex xl:col-span-3 xl:col-start-10"
+            className="hidden flex-col items-start gap-1 md:col-span-2 md:col-start-7 md:flex lg:col-span-3 lg:col-start-8 xl:col-span-3 xl:col-start-10"
           >
             {WORK_WORDS.map((word, idx) => (
               <WordButton

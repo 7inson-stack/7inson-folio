@@ -54,6 +54,14 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     });
     lenisRef.current = lenis;
 
+    if (typeof window !== "undefined" && !window.location.hash) {
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true });
+    }
+
     let rafId = 0;
     function raf(time: number) {
       lenis.raf(time);
@@ -111,6 +119,10 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && !window.location.hash) {
+      window.scrollTo(0, 0);
+      lenisRef.current?.scrollTo(0, { immediate: true });
+    }
     if (
       pathname === "/contacts" &&
       typeof window !== "undefined" &&
@@ -129,8 +141,8 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       <MotionConfig reducedMotion="user">
         <motion.div
           initial={false}
-          animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-          transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+          animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
           {children}
         </motion.div>

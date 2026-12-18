@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import Header from "@/components/layout/Header";
+import ExpandingSideMenu from "@/components/layout/ExpandingSideMenu";
 
 const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],
@@ -110,6 +111,7 @@ export default function RootLayout({
           transitionSpeed={0.16}
         />
         <Header />
+        <ExpandingSideMenu />
         <SmoothScroll>
           <div className="flex min-h-dvh flex-col relative z-10 scale-wrapper">{children}</div>
         </SmoothScroll>

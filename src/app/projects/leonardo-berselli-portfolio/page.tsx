@@ -7,6 +7,7 @@ import { Play, Pause, Folder, FolderOpen, ChevronRight, File } from "lucide-reac
 import StickyPageLayout from "@/components/layout/StickyPageLayout";
 import ContactsSection from "@/components/common/ContactsSection";
 import RevealImage from "@/components/common/RevealImage";
+import GlobeMorph from "@/components/projects/GlobeMorph";
 import { entranceVariants, motionTokens } from "@/lib/animations";
 
 const COLOR_SWATCHES = [
@@ -133,7 +134,7 @@ export default function LeonardoBerselliPage() {
   const [clickCount, setClickCount] = useState<number>(0);
   const [isEngineActive, setEngineActive] = useState<boolean>(true);
   const [uptime, setUptime] = useState<number>(38);
-  const [progress, setProgress] = useState<number>(100);
+  const [progress] = useState<number>(100);
   const [coreLoad, setCoreLoad] = useState<number>(12);
   const [clientEnv, setClientEnv] = useState({
     cores: "24",
@@ -144,7 +145,6 @@ export default function LeonardoBerselliPage() {
   });
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const handleCopy = (hex: string) => {
     navigator.clipboard.writeText(hex);
@@ -190,53 +190,6 @@ export default function LeonardoBerselliPage() {
     return () => clearInterval(interval);
   }, [isEngineActive]);
 
-  // 3D ASCII Globe Animation on Canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-    let angle = 0;
-    const chars = " .:-=+*#%@";
-
-    const render = () => {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = isEngineActive ? "#000000" : "#000000";
-      ctx.font = "bold 9px monospace";
-
-      const rows = 24;
-      const cols = 48;
-      const radius = 9.5;
-
-      for (let i = 0; i < rows; i++) {
-        const phi = (i / rows) * Math.PI;
-        for (let j = 0; j < cols; j++) {
-          const theta = (j / cols) * 2 * Math.PI + angle;
-          const x = radius * Math.sin(phi) * Math.cos(theta);
-          const y = radius * Math.cos(phi);
-          const z = radius * Math.sin(phi) * Math.sin(theta);
-
-          if (z > 0) {
-            const charIdx = Math.floor(((z + radius) / (2 * radius)) * (chars.length - 1));
-            const screenX = canvas.width / 2 + x * 7.5;
-            const screenY = canvas.height / 2 + y * 7;
-            ctx.fillText(chars[charIdx] || ".", screenX, screenY);
-          }
-        }
-      }
-
-      angle += isEngineActive ? 0.012 : 0.002;
-      animId = requestAnimationFrame(render);
-    };
-
-    render();
-    return () => cancelAnimationFrame(animId);
-  }, [isEngineActive]);
-
   const formatUptime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600).toString().padStart(2, "0");
     const mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, "0");
@@ -255,8 +208,8 @@ export default function LeonardoBerselliPage() {
       aria-label="Leonardo Berselli's Portfolio project page main content"
     >
       <StickyPageLayout theme="light" contacts={<ContactsSection />}>
-        <div className="text-background relative z-10 flex min-h-screen w-full flex-col pt-32 pb-48">
-          <div className="my-auto flex w-full flex-col gap-20">
+        <div className="text-background relative z-10 flex min-h-screen max-md:min-h-0 w-full flex-col pt-32 pb-48 max-md:pt-24 max-md:pb-16">
+          <div className="my-auto flex w-full flex-col gap-20 max-md:gap-12">
             {/* Header: Title and Year */}
             <div className="flex flex-col">
               <motion.h1
@@ -302,7 +255,12 @@ export default function LeonardoBerselliPage() {
                 {/* Floating Centered Video with Drop Shadow */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-3 sm:p-6 lg:p-8">
                   <div className="flex size-full items-center justify-center">
-                    <div className="border-foreground/15 bg-background relative aspect-2304/1302 h-[88%] max-w-[94%] overflow-hidden rounded-xs border shadow-[0_20px_50px_-10px_rgba(0,0,0,0.6),0_6px_16px_-4px_rgba(0,0,0,0.4)]">
+                    <motion.div
+                      initial={{ opacity: 0, filter: "blur(8px)", y: 20, scale: 0.94 }}
+                      animate={{ opacity: 1, filter: "blur(0px)", y: 0, scale: 1 }}
+                      transition={{ duration: 0.7, delay: 0.2, ease: motionTokens.easing.standard }}
+                      className="border-foreground/15 bg-background relative aspect-2304/1302 h-[88%] max-w-[94%] overflow-hidden rounded-xs border shadow-[0_20px_50px_-10px_rgba(0,0,0,0.6),0_6px_16px_-4px_rgba(0,0,0,0.4)]"
+                    >
                       <video
                         ref={videoRef}
                         src="/projects/leonardo-berselli-portfolio/leonardo-berselli-showcase.mp4"
@@ -327,13 +285,19 @@ export default function LeonardoBerselliPage() {
                           <Play className="size-3.5" strokeWidth={2} aria-hidden="true" />
                         )}
                       </button>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </motion.div>
 
               {/* 3-Image Showcase Gallery Row */}
-              <div className="grid grid-cols-12 gap-4">
+              <motion.div
+                variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
+                initial="initial"
+                whileInView="visible"
+                viewport={{ once: true, amount: "some" }}
+                className="grid grid-cols-12 gap-4"
+              >
                 <div className="col-span-12 sm:col-span-6 md:col-span-4">
                   <RevealImage
                     variant="stagger-tile"
@@ -385,7 +349,7 @@ export default function LeonardoBerselliPage() {
                     />
                   </RevealImage>
                 </div>
-              </div>
+              </motion.div>
             </div>
 
             {/* Obsess Section */}
@@ -394,21 +358,39 @@ export default function LeonardoBerselliPage() {
               variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
               initial="initial"
               whileInView="visible"
-              viewport={{ once: true }}
+              viewport={{ once: true, amount: "some" }}
             >
               <div className="col-span-12 flex flex-col xl:col-span-2">
-                <h2 className="text-caption md:text-body uppercase text-neutral-dark">
+                <motion.h2
+                  variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
+                  initial="initial"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: "some" }}
+                  className="text-caption md:text-body uppercase text-neutral-dark"
+                >
                   Obsess
-                </h2>
+                </motion.h2>
               </div>
               <div className="col-span-12 xl:col-span-10">
                 <div className="text-section text-background grid grid-cols-1 gap-6 font-normal md:grid-cols-2 md:gap-8">
-                  <p className="break-inside-avoid">
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="break-inside-avoid"
+                  >
                     Leonardo Berselli is a Machine Learning Engineer. His portfolio features a highly interactive, techy aesthetic inspired by the world of informatics.
-                  </p>
-                  <p className="break-inside-avoid">
+                  </motion.p>
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="break-inside-avoid"
+                  >
                     The main site is built using Next.js, Tailwind, and Motion, with custom Three.js WebGL integrated as refined interactive details.
-                  </p>
+                  </motion.p>
                 </div>
               </div>
             </motion.div>
@@ -420,7 +402,7 @@ export default function LeonardoBerselliPage() {
                 variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
                 initial="initial"
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
               >
                 Design
               </motion.h2>
@@ -430,11 +412,17 @@ export default function LeonardoBerselliPage() {
                 variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
                 initial="initial"
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
               >
                 <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-2">
                   {/* Card 1: Palette */}
-                  <div className="col-span-1">
+                  <motion.div
+                    variants={entranceVariants(0, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-1"
+                  >
                     <div className="bg-card-dark relative flex aspect-4/3 w-full flex-col justify-between overflow-hidden p-4">
                       <div>
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -472,10 +460,16 @@ export default function LeonardoBerselliPage() {
                         })}
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Card 2: Typefaces */}
-                  <div className="col-span-1">
+                  <motion.div
+                    variants={entranceVariants(0.08, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-1"
+                  >
                     <div className="bg-card-dark relative flex aspect-4/3 w-full flex-col justify-between overflow-hidden p-4">
                       <div>
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -520,10 +514,16 @@ export default function LeonardoBerselliPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Card 3: Interactive UI Kit & Telemetry */}
-                  <div className="col-span-1 min-h-0">
+                  <motion.div
+                    variants={entranceVariants(0.16, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-1 min-h-0"
+                  >
                     <div className="bg-card-dark relative flex aspect-4/3 w-full flex-col justify-between overflow-hidden p-4">
                       <div>
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -681,27 +681,25 @@ export default function LeonardoBerselliPage() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
 
-                  {/* Card 4: Cool S***t (Three.js WebGL ASCII Globe) */}
-                  <div className="col-span-1 min-h-0">
+                  {/* Card 4: Cool S***t (GlobeMorph) */}
+                  <motion.div
+                    variants={entranceVariants(0.24, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-1 min-h-0"
+                  >
                     <div className="bg-card-dark relative flex aspect-4/3 w-full items-center justify-center overflow-hidden">
-                      <span className="text-caption md:text-body uppercase text-neutral absolute top-4 left-4 z-10">
+                      <span className="text-caption md:text-body uppercase text-neutral absolute top-4 left-4 z-10 pointer-events-none">
                         Cool S***t
                       </span>
-                      <div className="flex size-full items-center justify-center">
-                        <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
-                          <canvas
-                            ref={canvasRef}
-                            width={540}
-                            height={400}
-                            className="size-full object-contain"
-                            data-engine="three.js r184"
-                          />
-                        </div>
+                      <div className="absolute inset-0 overflow-hidden">
+                        <GlobeMorph />
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               </motion.div>
             </div>
@@ -713,7 +711,7 @@ export default function LeonardoBerselliPage() {
                 variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
                 initial="initial"
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
               >
                 Code
               </motion.h2>
@@ -723,7 +721,7 @@ export default function LeonardoBerselliPage() {
                 variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
                 initial="initial"
                 whileInView="visible"
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
               >
                 <div className="grid w-full grid-cols-12 gap-4">
                   {/* Column 1: Technologies */}
@@ -880,9 +878,15 @@ export default function LeonardoBerselliPage() {
                               aria-label={`Source code of ${selectedFile}`}
                               className="focus-visible:outline-accent flex-1 overflow-x-auto pl-2 font-mono text-code select-none focus-visible:outline-2"
                             >
-                              <pre className="text-code text-neutral w-fit min-w-full leading-tight whitespace-pre font-mono">
+                              <motion.pre
+                                key={selectedFile}
+                                initial={{ opacity: 0, y: 6 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.25, ease: motionTokens.easing.standard }}
+                                className="text-code text-neutral w-fit min-w-full leading-tight whitespace-pre font-mono"
+                              >
                                 <code>{currentCode}</code>
-                              </pre>
+                              </motion.pre>
                             </div>
                           </div>
                         </div>
@@ -897,11 +901,24 @@ export default function LeonardoBerselliPage() {
             </div>
 
             {/* Ship Section */}
-            <div id="project-detail-ship" className="grid grid-cols-12 gap-4">
+            <motion.div
+              id="project-detail-ship"
+              className="grid grid-cols-12 gap-4"
+              variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
+              initial="initial"
+              whileInView="visible"
+              viewport={{ once: true, amount: "some" }}
+            >
               <div className="col-span-12 flex flex-col xl:col-span-2">
-                <h2 className="text-caption md:text-body uppercase text-neutral-dark">
+                <motion.h2
+                  variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.base)}
+                  initial="initial"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: "some" }}
+                  className="text-caption md:text-body uppercase text-neutral-dark"
+                >
                   Ship
-                </h2>
+                </motion.h2>
               </div>
               <div className="col-span-12 xl:col-span-10">
                 <div className="mt-3 flex flex-col gap-10">
@@ -923,9 +940,15 @@ export default function LeonardoBerselliPage() {
                           className="scale-[1.01] object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
                         />
                       </RevealImage>
-                      <p className="text-section text-background w-full font-normal xl:w-5/6">
+                      <motion.p
+                        variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
+                        initial="initial"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: "some" }}
+                        className="text-section text-background w-full font-normal xl:w-5/6"
+                      >
                         Vercel provides the ideal hosting environment for Next.js portfolios. The source code resides on GitHub, utilizing GitHub Actions to manage the CI/CD pipeline and automate every deployment.
-                      </p>
+                      </motion.p>
                     </div>
 
                     {/* Preview 2 */}
@@ -945,14 +968,20 @@ export default function LeonardoBerselliPage() {
                           className="scale-[1.01] object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
                         />
                       </RevealImage>
-                      <p className="text-section text-background w-full font-normal xl:w-5/6">
+                      <motion.p
+                        variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
+                        initial="initial"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: "some" }}
+                        className="text-section text-background w-full font-normal xl:w-5/6"
+                      >
                         The portfolio seamlessly integrates with GitHub to manage projects. Each case study directly links back to its corresponding repository, allowing visitors to easily dive into the actual source code.
-                      </p>
+                      </motion.p>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </StickyPageLayout>

@@ -42,87 +42,106 @@ export function isSoundMuted(): boolean {
   return isMuted;
 }
 
+export function unlockAudio() {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
+}
+
+function withRunningAudio(fn: (ctx: AudioContext) => void) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === "running") {
+    fn(ctx);
+  } else if (ctx.state === "suspended") {
+    ctx.resume()
+      .then(() => {
+        if (!isMuted && ctx.state === "running") {
+          fn(ctx);
+        }
+      })
+      .catch(() => {});
+  }
+}
+
 /**
  * Tactile mechanical click (inspired by keyboard/mouse micro-switch recordings).
  */
 export function playClickSound() {
-  if (isMuted) return;
-  const ctx = getAudioContext();
-  if (!ctx || ctx.state !== "running") return;
+  withRunningAudio((ctx) => {
+    const now = ctx.currentTime;
 
-  const now = ctx.currentTime;
+    // Low-mid tactile thump
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(190, now);
+    osc.frequency.exponentialRampToValueAtTime(65, now + 0.025);
+    oscGain.gain.setValueAtTime(0.08, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    osc.connect(oscGain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
 
-  // Low-mid tactile thump
-  const osc = ctx.createOscillator();
-  const oscGain = ctx.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(190, now);
-  osc.frequency.exponentialRampToValueAtTime(65, now + 0.025);
-  oscGain.gain.setValueAtTime(0.08, now);
-  oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-  osc.connect(oscGain).connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.03);
-
-  // Crisp transient snap
-  const noise = ctx.createBufferSource();
-  noise.buffer = getNoiseBuffer(ctx);
-  const filter = ctx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.setValueAtTime(2400, now);
-  filter.Q.setValueAtTime(1.8, now);
-  const noiseGain = ctx.createGain();
-  noiseGain.gain.setValueAtTime(0.055, now);
-  noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
-  noise.connect(filter).connect(noiseGain).connect(ctx.destination);
-  noise.start(now);
-  noise.stop(now + 0.018);
+    // Crisp transient snap
+    const noise = ctx.createBufferSource();
+    noise.buffer = getNoiseBuffer(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(2400, now);
+    filter.Q.setValueAtTime(1.8, now);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.055, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
+    noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 0.018);
+  });
 }
 
 /**
  * Subtle soft hover tick for interactive links, cards, and word buttons.
  */
 export function playHoverSound() {
-  if (isMuted) return;
-  const ctx = getAudioContext();
-  if (!ctx || ctx.state !== "running") return;
+  withRunningAudio((ctx) => {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.018);
 
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(620, now);
-  osc.frequency.exponentialRampToValueAtTime(880, now + 0.018);
+    gain.gain.setValueAtTime(0.022, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.02);
 
-  gain.gain.setValueAtTime(0.022, now);
-  gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.02);
-
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.022);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.022);
+  });
 }
 
 /**
  * Soft upward pop for navigation & selection feedback.
  */
 export function playPopSound() {
-  if (isMuted) return;
-  const ctx = getAudioContext();
-  if (!ctx || ctx.state !== "running") return;
+  withRunningAudio((ctx) => {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(580, now + 0.035);
 
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(320, now);
-  osc.frequency.exponentialRampToValueAtTime(580, now + 0.035);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
 
-  gain.gain.setValueAtTime(0.06, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.042);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.042);
+  });
 }

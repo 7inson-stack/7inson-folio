@@ -2,8 +2,9 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, LayoutGroup } from "framer-motion";
+import { playHoverSound } from "@/lib/sounds";
 
-export interface TechItem {
+interface TechItem {
   cellId: string;
   name: string;
   href: string;
@@ -14,7 +15,7 @@ export interface TechItem {
   hideOnSm?: boolean;
 }
 
-export const TECH_ROW_1: TechItem[] = [
+const TECH_ROW_1: TechItem[] = [
   {
     cellId: "first-row-cell-0",
     name: "React",
@@ -44,7 +45,7 @@ export const TECH_ROW_1: TechItem[] = [
   },
 ];
 
-export const TECH_ROW_2: TechItem[] = [
+const TECH_ROW_2: TechItem[] = [
   {
     cellId: "second-row-cell-0",
     name: "Supabase Auth",
@@ -111,7 +112,7 @@ export const TECH_ROW_2: TechItem[] = [
   },
 ];
 
-export const ALL_TECH_ITEMS: TechItem[] = [...TECH_ROW_1, ...TECH_ROW_2];
+const ALL_TECH_ITEMS: TechItem[] = [...TECH_ROW_1, ...TECH_ROW_2];
 
 const CELL_SPRING = {
   type: "spring" as const,
@@ -181,6 +182,7 @@ function TechCell({
       className={className}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onTouchStart={onMouseEnter}
     >
       {/* Sliding Inverted Dark Accent Tile */}
       {isActive && (
@@ -233,6 +235,7 @@ export default function TechStackSection() {
   const [activeCellId, setActiveCellId] = useState<string>("first-row-cell-0");
   const leaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const mobileGridRef = useRef<HTMLDivElement>(null);
+  const lastScrollCellRef = useRef<string>("first-row-cell-0");
 
   const handleCellEnter = useCallback((cellId: string) => {
     if (leaveTimerRef.current) {
@@ -291,6 +294,12 @@ export default function TechStackSection() {
       const index = Math.floor(ratio * activeList.length);
       const targetCell = activeList[index]?.cellId;
       if (targetCell) {
+        if (targetCell !== lastScrollCellRef.current) {
+          lastScrollCellRef.current = targetCell;
+          if (rect.top < triggerY && rect.bottom > 0.3 * viewportH) {
+            playHoverSound();
+          }
+        }
         setActiveCellId(targetCell);
       }
     };

@@ -1,93 +1,86 @@
 @import "tailwindcss";
 
 /* -------------------------------------------------------------
-   FONTS
+   FONTS — ARBEIT PRO (UNIVERSAL)
    ------------------------------------------------------------- */
 @font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Semibold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Clash Display";
-  src: url("/fonts/ClashDisplay-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "neueHaasGrotesk";
-  src: url("/fonts/NeueHaasGroteskDisplay_Light-s.p.3czwpo4cyc10j.otf") format("opentype");
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Light-BF642632f0e8c13.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Light-BF642632f0c835c.otf") format("opentype");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "neueHaasGrotesk";
-  src: url("/fonts/NeueHaasGroteskDisplay_Reg-s.p.2rz_4jglqbkg9.otf") format("opentype");
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Regular-BF642632f0d641d.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Regular-BF642632f135f27.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "neueHaasGrotesk";
-  src: url("/fonts/NeueHaasGroteskDisplay_Bold-s.p.0ugq3q2e102mz.otf") format("opentype");
-  font-weight: 700;
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Medium-BF642632f0de1c5.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Medium-BF642632f0b4838.otf") format("opentype");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Light.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PP Neue Montreal";
-  src: url("/fonts/PPNeueMontreal-Semibold.otf") format("opentype");
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Semi-Bold-BF642632f119be2.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Semi-Bold-BF642632f0be7aa.otf") format("opentype");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "PP Neue Montreal Mono";
-  src: url("/fonts/PPNeueMontrealMono-Thin.otf") format("opentype");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PP Neue Montreal Mono";
-  src: url("/fonts/PPNeueMontrealMono-Book.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "PP Neue Montreal Mono";
-  src: url("/fonts/PPNeueMontrealMono-Bold.otf") format("opentype");
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632f048554.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632e9d4b4a.otf") format("opentype");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632f048554.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632e9d4b4a.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632f048554.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-Bold-BF642632e9d4b4a.otf") format("opentype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-RegularItalic-BF642632f0acb5c.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-RegularItalic-BF642632f173156.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Arbeit Pro";
+  src: url("/fonts/arbeit-pro/ArbeitProTrial-BoldItalic-BF642632f087239.woff") format("woff"),
+       url("/fonts/arbeit-pro/ArbeitProTrial-BoldItalic-BF642632f0d3d3f.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -104,10 +97,10 @@
   --color-grid-line-light: #222222;
   --color-card-dark: #1e1e1e;
 
-  --font-sans: "neueHaasGrotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-akzidenz: "Akzidenz-Grotesk", "Akzidenz-Grotesk Pro", "Akzidenz-Grotesk BQ", "Akzidenz Grotesk", var(--font-akzidenz-fallback), "neueHaasGrotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-serif: var(--font-serif), "Bodoni Moda", "Didot", "Bodoni MT", "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-mono: "PP Neue Montreal Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-sans: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-akzidenz: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Arbeit Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
   --text-type-header: clamp(1rem, 0.868rem + 0.563vw, 1.375rem);
   --text-type-title: clamp(3rem, 1.151rem + 7.887vw, 8.25rem);
@@ -126,10 +119,10 @@
 }
 
 :root {
-  --font-sans: "neueHaasGrotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-akzidenz: "Akzidenz-Grotesk", "Akzidenz-Grotesk Pro", "Akzidenz-Grotesk BQ", "Akzidenz Grotesk", var(--font-akzidenz-fallback), "neueHaasGrotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-serif: var(--font-serif), "Bodoni Moda", "Didot", "Bodoni MT", "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --font-mono: "PP Neue Montreal Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-sans: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-akzidenz: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Arbeit Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Arbeit Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
   --color-background: #0a0a0a;
   --color-foreground: #f6f6f6;
@@ -266,7 +259,7 @@ button:focus-visible,
 
 /* Project Scoped Themes */
 .project-theme-leonardo-berselli-portfolio {
-  --font-mono: "PP Neue Montreal Mono", monospace;
+  --font-mono: "Arbeit Pro", monospace;
   --background: #0a0a0a;
   --neutral-dark: #262626;
   --neutral: #737373;
@@ -276,7 +269,7 @@ button:focus-visible,
 }
 
 .project-theme-ignition-finance {
-  --font-mono: "PP Neue Montreal Mono", monospace;
+  --font-mono: "Arbeit Pro", monospace;
   --background: #0a0a0a;
   --neutral-dark: #262626;
   --neutral: #737373;
@@ -371,5 +364,21 @@ body:has([data-contacts-page="true"]) .scale-wrapper {
   body:has([data-contacts-page="true"]) .scale-wrapper {
     min-height: calc(100dvh / var(--scale-factor));
     height: auto;
+  }
+}
+
+/* Desktop-only: fill full viewport height on /contacts so GridTrails covers seamlessly with no dotted background */
+@media (min-width: 1024px) {
+  body:has([data-contacts-page="true"]) {
+    min-height: 100dvh;
+  }
+
+  body:has([data-contacts-page="true"]) .scale-wrapper {
+    min-height: calc(100dvh / var(--scale-factor, 1));
+    height: auto;
+  }
+
+  main[data-contacts-page="true"] {
+    flex: 1 1 0%;
   }
 }

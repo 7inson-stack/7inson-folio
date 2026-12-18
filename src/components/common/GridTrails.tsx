@@ -8,7 +8,6 @@ import React, { useEffect, useRef } from "react";
 
 const MAX_DPR = 2;
 const MAX_TRAIL = 6;
-const SEGS_PER_ACTOR = MAX_TRAIL + 2;
 const MAX_SEG = 72; // must match shader array size
 const TAIL_FALLOFF = 0.6;
 const HEAD_BOOST = 1.0;

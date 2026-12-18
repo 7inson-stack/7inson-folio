@@ -55,7 +55,7 @@ export default function BarPreloaderDOT({
   completeText = "READY",
   barTextColor = "#0a0a0a",
   textSize = 12,
-  font = { fontFamily: "neueHaasGrotesk", fontWeight: 600 },
+  font = { fontFamily: "Arbeit Pro", fontWeight: 600 },
   subtitleText = "DANIELE BUSER \xa9 2026",
   subtitleColor = "rgba(255, 255, 255, 0.4)",
   subtitleSize = 10,
@@ -79,7 +79,7 @@ export default function BarPreloaderDOT({
     return {
       fontFamily: font.fontFamily
         ? `"${font.fontFamily}", sans-serif`
-        : '"neueHaasGrotesk", sans-serif',
+        : '"Arbeit Pro", sans-serif',
       fontWeight: font.fontWeight || 600,
     };
   }, [font]);
