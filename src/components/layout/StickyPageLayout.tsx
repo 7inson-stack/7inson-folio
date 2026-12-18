@@ -51,7 +51,7 @@ export default function StickyPageLayout({
     <>
       <div
         ref={measureRef}
-        className="sticky z-0 mx-auto flex w-full max-w-480 flex-col gap-0"
+        className="sticky z-0 mx-auto flex w-full flex-col gap-0"
         style={{ top: topStyle }}
       >
         <div className="pointer-events-none absolute inset-y-0 -inset-x-4 z-0 overflow-hidden" aria-hidden="true">

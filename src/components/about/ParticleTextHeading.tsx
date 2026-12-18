@@ -452,6 +452,11 @@ export default function ParticleTextHeading({
       buildParticles();
     }
 
+    let vectorBlend = variant === "desktop-hero" ? 1 : 0;
+    let smoothPointerX = -1e4;
+    let smoothPointerY = -1e4;
+    let pointerActiveSmooth = false;
+
     const render = (time: number) => {
       if (disposed) return;
       animationFrame = requestAnimationFrame(render);
@@ -462,8 +467,9 @@ export default function ParticleTextHeading({
 
       // Recompute pointer coordinates against live getBoundingClientRect() every frame
       // so scrolling, resizing, or transforms never desynchronize the cursor.
-      let pointerX = -1e4;
-      let pointerY = -1e4;
+      let rawPointerX = -1e4;
+      let rawPointerY = -1e4;
+      let pointerInRange = false;
       if (hasPointer) {
         const rect = canvas.getBoundingClientRect();
         const scaleToCanvasX = rect.width > 0 ? width / rect.width : 1;
@@ -476,17 +482,37 @@ export default function ParticleTextHeading({
           y >= -pointerRadius &&
           y <= height + pointerRadius
         ) {
-          pointerX = x;
-          pointerY = y;
+          rawPointerX = x;
+          rawPointerY = y;
+          pointerInRange = true;
         }
       }
 
+      if (pointerInRange) {
+        if (!pointerActiveSmooth) {
+          smoothPointerX = rawPointerX;
+          smoothPointerY = rawPointerY;
+          pointerActiveSmooth = true;
+        } else {
+          const pLerp = Math.min(1, 0.35 * delta);
+          smoothPointerX += (rawPointerX - smoothPointerX) * pLerp;
+          smoothPointerY += (rawPointerY - smoothPointerY) * pLerp;
+        }
+      } else {
+        pointerActiveSmooth = false;
+        smoothPointerX = -1e4;
+        smoothPointerY = -1e4;
+      }
+
+      const pointerX = smoothPointerX;
+      const pointerY = smoothPointerY;
+
       context.clearRect(0, 0, width, height);
 
-      const repelEase = Math.min(0.65, 0.48 * delta);
-      const repelDamping = Math.pow(0.66, delta);
-      const returnEase = Math.min(0.45, 0.16 * Math.max(0.15, speed) * delta);
-      const returnDamping = Math.pow(0.76, delta);
+      const repelEase = Math.min(0.42, 0.24 * delta);
+      const repelDamping = Math.pow(0.8, delta);
+      const returnEase = Math.min(0.32, 0.085 * Math.max(0.15, speed) * delta);
+      const returnDamping = Math.pow(0.84, delta);
 
       const radius = Math.max(0, pointerRadius);
       const radiusSquared = radius * radius;
@@ -543,9 +569,25 @@ export default function ParticleTextHeading({
           allSettled = false;
         }
       }
-      if (variant === "desktop-hero" && allSettled && vectorCanvas) {
+      if (variant === "desktop-hero" && vectorCanvas) {
+        vectorBlend = allSettled
+          ? Math.min(1, vectorBlend + 0.08 * delta)
+          : Math.max(0, vectorBlend - 0.18 * delta);
+      } else {
+        vectorBlend = 0;
+      }
+
+      if (vectorBlend > 0.005 && vectorCanvas) {
+        context.save();
+        context.globalAlpha = vectorBlend;
         context.drawImage(vectorCanvas, 0, 0, width, height);
-      } else if (radiusPx > 0.05) {
+        context.restore();
+      }
+
+      const particleAlpha = 1 - vectorBlend;
+      if (particleAlpha > 0.005 && radiusPx > 0.05) {
+        context.save();
+        context.globalAlpha = particleAlpha;
         context.beginPath();
         for (const particle of particles) {
           if (!particle.isAccent) {
@@ -567,6 +609,7 @@ export default function ParticleTextHeading({
           context.fillStyle = "#ff4500";
           context.fill();
         }
+        context.restore();
       }
     };
 
