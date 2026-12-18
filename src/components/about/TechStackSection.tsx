@@ -175,8 +175,7 @@ function TechCell({
   isActive,
   onMouseEnter,
   onMouseLeave,
-  useGpuCrossfade = false,
-}: TechCellProps & { useGpuCrossfade?: boolean }) {
+}: TechCellProps) {
   return (
     <motion.div
       variants={itemVariants}
@@ -186,24 +185,12 @@ function TechCell({
       onTouchStart={onMouseEnter}
     >
       {/* Sliding Inverted Dark Accent Tile */}
-      {useGpuCrossfade ? (
+      {isActive && (
         <motion.div
-          initial={false}
-          animate={{
-            opacity: isActive ? 1 : 0,
-            scale: isActive ? 1 : 0.96,
-          }}
-          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-background pointer-events-none absolute inset-0 z-20 will-change-[transform,opacity]"
+          layoutId={layoutId}
+          className="bg-background pointer-events-none absolute inset-0 z-20"
+          transition={CELL_SPRING}
         />
-      ) : (
-        isActive && (
-          <motion.div
-            layoutId={layoutId}
-            className="bg-background pointer-events-none absolute inset-0 z-20"
-            transition={CELL_SPRING}
-          />
-        )
       )}
 
       {/* Interactive Tile Link & Icon */}
@@ -211,7 +198,7 @@ function TechCell({
         <a
           target="_blank"
           rel="noopener noreferrer"
-          className="relative z-30 flex size-full items-center justify-center focus-visible:z-40 focus-visible:-outline-offset-2 active:scale-[0.96] transition-transform duration-150"
+          className="relative z-30 flex size-full items-center justify-center focus-visible:z-40 focus-visible:-outline-offset-2"
           aria-label={`Visit ${item.name} website (opens in new tab)`}
           href={item.href}
           onFocus={onMouseEnter}
@@ -219,63 +206,25 @@ function TechCell({
         >
           <span className="sr-only">{item.name} (opens in new tab)</span>
           <div className={item.paddingClass}>
-            {useGpuCrossfade ? (
-              <motion.div
-                className={`relative ${item.sizeClass} ${item.maxSizeClass}`}
-                aria-hidden="true"
-                animate={{ scale: isActive ? 1.06 : 1 }}
-                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span
-                  className="absolute inset-0 bg-[#0a0a0a] transition-opacity duration-200"
-                  style={{
-                    opacity: isActive ? 0 : 1,
-                    maskImage: `url("${item.icon}")`,
-                    WebkitMaskImage: `url("${item.icon}")`,
-                    maskRepeat: "no-repeat",
-                    WebkitMaskRepeat: "no-repeat",
-                    maskPosition: "center",
-                    WebkitMaskPosition: "center",
-                    maskSize: "contain",
-                    WebkitMaskSize: "contain",
-                  }}
-                />
-                <span
-                  className="absolute inset-0 bg-[#f6f6f6] transition-opacity duration-200"
-                  style={{
-                    opacity: isActive ? 1 : 0,
-                    maskImage: `url("${item.icon}")`,
-                    WebkitMaskImage: `url("${item.icon}")`,
-                    maskRepeat: "no-repeat",
-                    WebkitMaskRepeat: "no-repeat",
-                    maskPosition: "center",
-                    WebkitMaskPosition: "center",
-                    maskSize: "contain",
-                    WebkitMaskSize: "contain",
-                  }}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                className={`${item.sizeClass} ${item.maxSizeClass}`}
-                aria-hidden="true"
-                style={{
-                  maskImage: `url("${item.icon}")`,
-                  WebkitMaskImage: `url("${item.icon}")`,
-                  maskRepeat: "no-repeat",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskPosition: "center",
-                  WebkitMaskPosition: "center",
-                  maskSize: "contain",
-                  WebkitMaskSize: "contain",
-                }}
-                animate={{
-                  backgroundColor: isActive ? "#f6f6f6" : "#0a0a0a",
-                  scale: isActive ? 1.06 : 1,
-                }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              />
-            )}
+            <motion.div
+              className={`${item.sizeClass} ${item.maxSizeClass}`}
+              aria-hidden="true"
+              style={{
+                maskImage: `url("${item.icon}")`,
+                WebkitMaskImage: `url("${item.icon}")`,
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskPosition: "center",
+                WebkitMaskPosition: "center",
+                maskSize: "contain",
+                WebkitMaskSize: "contain",
+              }}
+              animate={{
+                backgroundColor: isActive ? "#f6f6f6" : "#0a0a0a",
+                scale: isActive ? 1.06 : 1,
+              }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            />
           </div>
         </a>
       </div>
@@ -288,7 +237,6 @@ export default function TechStackSection() {
   const leaveTimerRef = useRef<NodeJS.Timeout | null>(null);
   const mobileGridRef = useRef<HTMLDivElement>(null);
   const lastScrollCellRef = useRef<string>("first-row-cell-0");
-  const touchLockUntilRef = useRef<number>(0);
 
   const handleCellEnter = useCallback((cellId: string) => {
     if (leaveTimerRef.current) {
@@ -297,12 +245,6 @@ export default function TechStackSection() {
     }
     setActiveCellId(cellId);
   }, []);
-
-  const handleMobileTouch = useCallback((cellId: string) => {
-    touchLockUntilRef.current = performance.now() + 550;
-    lastScrollCellRef.current = cellId;
-    handleCellEnter(cellId);
-  }, [handleCellEnter]);
 
   const handleCellLeave = useCallback(() => {
     if (leaveTimerRef.current) {
@@ -337,7 +279,6 @@ export default function TechStackSection() {
     const updateScrollHighlight = () => {
       rafId = 0;
       if (typeof window === "undefined") return;
-      if (performance.now() < touchLockUntilRef.current) return;
       if (!window.matchMedia("(max-width: 1023px)").matches) return;
       if (!mobileGridRef.current) return;
 
@@ -417,12 +358,11 @@ export default function TechStackSection() {
               key={`mobile-${item.cellId}`}
               item={item}
               layoutId="tech-stack-highlight-mobile"
-              useGpuCrossfade
               className={`bg-foreground relative aspect-square md:aspect-2/1 ${
                 item.hideOnSm ? "sm:hidden md:block" : ""
               }`}
               isActive={activeCellId === item.cellId}
-              onMouseEnter={() => handleMobileTouch(item.cellId)}
+              onMouseEnter={() => handleCellEnter(item.cellId)}
               onMouseLeave={handleCellLeave}
             />
           ))}
