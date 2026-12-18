@@ -433,18 +433,17 @@ export default function ExpandingSideMenu() {
             ? { duration: 0.01 }
             : isOpen
             ? {
-                duration: 0.56,
+                duration: 0.42,
                 ease: openEase,
               }
             : {
-                duration: 0.44,
-                delay: 0.06,
+                duration: 0.32,
+                delay: 0.02,
                 ease: closeEase,
               }
         }
         className="pointer-events-auto relative overflow-hidden border border-solid"
         style={{
-          willChange: "width, height, border-radius",
           boxShadow: isOpen
             ? "0 20px 50px rgba(0, 0, 0, 0.5)"
             : isTriggerHovered

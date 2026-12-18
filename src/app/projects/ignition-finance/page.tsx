@@ -248,9 +248,9 @@ export default function IgnitionFinancePage() {
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-3 sm:p-6 lg:p-8">
                   <div className="flex size-full items-center justify-center">
                     <motion.div
-                      initial={{ opacity: 0, filter: "blur(8px)", y: 20, scale: 0.94 }}
-                      animate={{ opacity: 1, filter: "blur(0px)", y: 0, scale: 1 }}
-                      transition={{ duration: 0.7, delay: 0.2, ease: motionTokens.easing.standard }}
+                      initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.65, delay: 0.15, ease: motionTokens.easing.standard }}
                       className="border-foreground/15 bg-background relative aspect-2304/1302 h-[88%] max-w-[94%] overflow-hidden rounded-xs border shadow-[0_20px_50px_-10px_rgba(0,0,0,0.15),0_6px_16px_-4px_rgba(0,0,0,0.1)]"
                     >
                       <video
@@ -269,7 +269,7 @@ export default function IgnitionFinancePage() {
                         type="button"
                         onClick={toggleVideo}
                         aria-label={isVideoPlaying ? "Pause showcase video" : "Play showcase video"}
-                        className="bg-background/60 text-foreground hover:bg-background/80 pointer-events-auto absolute right-2 bottom-2 z-10 flex size-8 items-center justify-center rounded-full backdrop-blur-sm transition-[background-color,transform] duration-100 active:scale-90 before:absolute before:-inset-2 before:content-[''] cursor-pointer"
+                        className="bg-background/60 text-foreground hover:bg-background/80 hover:scale-105 focus-visible:outline-2 focus-visible:outline-accent pointer-events-auto absolute right-2 bottom-2 z-10 flex size-8 items-center justify-center rounded-full backdrop-blur-sm transition-[background-color,transform] duration-150 active:scale-90 before:absolute before:-inset-2 before:content-[''] cursor-pointer"
                       >
                         {isVideoPlaying ? (
                           <Pause className="size-3.5" strokeWidth={2} aria-hidden="true" />
@@ -293,9 +293,9 @@ export default function IgnitionFinancePage() {
                 <div className="col-span-12 sm:col-span-6 md:col-span-4">
                   <RevealImage
                     variant="stagger-tile"
-                    trigger="mount"
-                    delay={0.18}
-                    duration={0.85}
+                    trigger="inView"
+                    delay={0.05}
+                    duration={0.65}
                     className="relative aspect-3/4 w-full overflow-hidden"
                   >
                     <Image
@@ -310,9 +310,9 @@ export default function IgnitionFinancePage() {
                 <div className="col-span-12 sm:col-span-6 md:col-span-4">
                   <RevealImage
                     variant="stagger-tile"
-                    trigger="mount"
-                    delay={0.28}
-                    duration={0.85}
+                    trigger="inView"
+                    delay={0.12}
+                    duration={0.65}
                     className="relative aspect-3/4 w-full overflow-hidden"
                   >
                     <Image
@@ -327,9 +327,9 @@ export default function IgnitionFinancePage() {
                 <div className="hidden md:col-span-4 md:block">
                   <RevealImage
                     variant="stagger-tile"
-                    trigger="mount"
-                    delay={0.38}
-                    duration={0.85}
+                    trigger="inView"
+                    delay={0.19}
+                    duration={0.65}
                     className="relative aspect-3/4 w-full overflow-hidden"
                   >
                     <Image
@@ -423,10 +423,17 @@ export default function IgnitionFinancePage() {
                       </div>
                       <div className="mt-6 flex w-full gap-2 pb-2 sm:mt-8 sm:gap-4">
                         <span className="sr-only" role="status" aria-live="polite" />
-                        {COLOR_SWATCHES.map((swatch) => {
+                        {COLOR_SWATCHES.map((swatch, idx) => {
                           const isCopied = copiedHex === swatch.hex;
                           return (
-                            <div key={swatch.hex} className="flex flex-1 flex-col">
+                            <motion.div
+                              key={swatch.hex}
+                              variants={entranceVariants(idx * 0.08, 16, 0.45)}
+                              initial="initial"
+                              whileInView="visible"
+                              viewport={{ once: true, amount: "some" }}
+                              className="flex flex-1 flex-col"
+                            >
                               <span
                                 className="text-caption sm:text-body text-neutral-dark -mt-4 mb-1 font-normal sm:-mt-5 sm:mb-2 transition-opacity duration-200"
                                 style={{ opacity: isCopied ? 1 : 0 }}
@@ -434,11 +441,14 @@ export default function IgnitionFinancePage() {
                               >
                                 (copied)
                               </span>
-                              <button
+                              <motion.button
                                 type="button"
                                 onClick={() => handleCopy(swatch.hex)}
                                 aria-label={`Copy color ${swatch.hex} to clipboard`}
-                                className="border-foreground/10 focus-visible:outline-accent h-28 w-full cursor-pointer border focus-visible:outline-2 sm:h-36 md:h-48 lg:h-66 transition-transform active:scale-98"
+                                whileHover={{ y: -4 }}
+                                whileTap={{ scale: 0.96 }}
+                                transition={{ duration: 0.2, ease: motionTokens.easing.standard }}
+                                className="border-foreground/10 focus-visible:outline-accent h-28 w-full cursor-pointer border focus-visible:outline-2 sm:h-36 md:h-48 lg:h-66"
                                 tabIndex={0}
                                 style={{ backgroundColor: swatch.hex }}
                               />
@@ -447,7 +457,7 @@ export default function IgnitionFinancePage() {
                                 <span className="text-neutral">RGB {swatch.rgb}</span>
                                 <span className="text-neutral">PMS {swatch.pms}</span>
                               </div>
-                            </div>
+                            </motion.div>
                           );
                         })}
                       </div>
@@ -511,13 +521,16 @@ export default function IgnitionFinancePage() {
                             Asset allocation:
                           </h3>
                           <div className="flex items-center gap-3">
-                            <button
+                            <motion.button
                               type="button"
-                              className="border border-foreground/15 bg-card-dark px-3 py-1.5 rounded-full text-foreground text-xs font-mono font-medium flex items-center gap-2 hover:bg-foreground/5 cursor-pointer transition-colors"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.96 }}
+                              transition={{ duration: 0.16, ease: motionTokens.easing.standard }}
+                              className="border border-foreground/15 bg-card-dark px-3 py-1.5 rounded-full text-foreground text-xs font-mono font-medium flex items-center gap-2 hover:bg-foreground/5 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer transition-colors"
                             >
                               <span className="size-2 rounded-full bg-emerald-500" />
                               <span>IE00BK5BQT80VWCE</span>
-                            </button>
+                            </motion.button>
                             <span className="text-neutral text-xs font-sans">
                               Vanguard FTSE All-World UCITS ETF
                             </span>
@@ -618,7 +631,7 @@ export default function IgnitionFinancePage() {
                         <div className="flex w-full items-center gap-2 sm:gap-2.5">
                           <button
                             type="button"
-                            className="bg-foreground text-background flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full font-sans text-xs font-normal shadow-md transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] sm:h-10 sm:gap-2 sm:text-sm md:h-11 xl:h-12 xl:gap-2.5 xl:text-base"
+                            className="bg-foreground text-background flex h-9 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full font-sans text-xs font-normal shadow-md transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:h-10 sm:gap-2 sm:text-sm md:h-11 xl:h-12 xl:gap-2.5 xl:text-base"
                             aria-label="Download Ignition Finance APK"
                           >
                             <Download className="size-3.5 sm:size-4 xl:size-4.5" strokeWidth={2.2} />
@@ -628,7 +641,7 @@ export default function IgnitionFinancePage() {
                             href="https://github.com/dbuser03/IgnitionFinance"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="bg-neutral-dark text-foreground flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-md transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96] sm:size-10 md:size-11 xl:size-12"
+                            className="bg-neutral-dark text-foreground flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-md transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:size-10 md:size-11 xl:size-12"
                             aria-label="View Ignition Finance repository on GitHub"
                           >
                             <svg className="size-3.5 sm:size-4 xl:size-4.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -681,7 +694,13 @@ export default function IgnitionFinancePage() {
               >
                 <div className="grid w-full grid-cols-12 gap-4">
                   {/* Column 1: Technologies */}
-                  <div className="col-span-12 md:col-span-12 xl:col-span-4">
+                  <motion.div
+                    variants={entranceVariants(0, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-12 md:col-span-12 xl:col-span-4"
+                  >
                     <div className="bg-card-dark relative flex w-full flex-col justify-between gap-6 p-4 sm:gap-8 md:gap-12 aspect-auto min-h-[12rem] xl:aspect-3/4 xl:min-h-0">
                       <div>
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -732,10 +751,16 @@ export default function IgnitionFinancePage() {
                         Over-engineered Clean Architecture and endless Gradle syncs.
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Column 2: Architecture Tree */}
-                  <div className="col-span-12 md:col-span-6 xl:col-span-4">
+                  <motion.div
+                    variants={entranceVariants(0.08, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                  >
                     <div className="bg-card-dark relative flex aspect-3/4 w-full flex-col justify-between gap-6 p-4 sm:gap-8 md:gap-12">
                       <div>
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -829,10 +854,16 @@ export default function IgnitionFinancePage() {
                         Click or hover on a folder to explore the project structure.
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Column 3: Implementation Code Viewer */}
-                  <div className="col-span-12 md:col-span-6 xl:col-span-4">
+                  <motion.div
+                    variants={entranceVariants(0.16, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
+                    className="col-span-12 md:col-span-6 xl:col-span-4"
+                  >
                     <div className="bg-card-dark relative flex aspect-3/4 w-full flex-col justify-between gap-6 p-4 sm:gap-8 md:gap-12">
                       <div className="flex flex-col min-h-0 flex-1">
                         <span className="text-caption md:text-body uppercase text-neutral">
@@ -870,7 +901,7 @@ export default function IgnitionFinancePage() {
                         {selectedFile}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
               </motion.div>
             </div>

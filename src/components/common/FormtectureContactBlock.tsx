@@ -133,8 +133,8 @@ export default function FormtectureContactBlock({
             className={`bg-[#101010] group relative h-auto w-full ${standalone ? "md:max-lg:w-full lg:w-[320px]" : "sm:w-[290px] md:max-lg:w-[270px] md:w-[320px]"} cursor-pointer rounded-full border border-[#1e1e1e] p-1 outline-none shrink-0`}
           >
             <span
-              className={`circle bg-white m-0 block h-12 overflow-hidden rounded-full duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-full group-focus-visible:w-full ${
-                touchPill === "email" ? "w-full" : "w-12"
+              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
+                touchPill === "email" ? "[clip-path:inset(0_0_0_0_round_9999px)]" : ""
               }`}
               aria-hidden="true"
             />
@@ -183,8 +183,8 @@ export default function FormtectureContactBlock({
             className={`bg-[#101010] group relative h-auto w-full ${standalone ? "md:max-lg:w-full lg:w-[260px]" : "sm:w-[240px] md:max-lg:w-[230px] md:w-[260px]"} cursor-pointer rounded-full border border-[#1e1e1e] p-1 outline-none shrink-0`}
           >
             <span
-              className={`circle bg-white m-0 block h-12 overflow-hidden rounded-full duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:w-full group-focus-visible:w-full ${
-                touchPill === "whatsapp" ? "w-full" : "w-12"
+              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
+                touchPill === "whatsapp" ? "[clip-path:inset(0_0_0_0_round_9999px)]" : ""
               }`}
               aria-hidden="true"
             />
