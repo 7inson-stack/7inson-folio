@@ -1,13 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, LayoutGroup } from "framer-motion";
 import { Play, Pause, Folder, FolderOpen, ChevronRight, File, Star, Download, CandlestickChart, CircleDollarSign } from "lucide-react";
 import StickyPageLayout from "@/components/layout/StickyPageLayout";
 import ContactsSection from "@/components/common/ContactsSection";
 import RevealImage from "@/components/common/RevealImage";
-import { AnimatedText } from "@/components/common/MotionPrimitives";
 import { entranceVariants, motionTokens } from "@/lib/animations";
 
 const COLOR_SWATCHES = [
@@ -164,6 +163,7 @@ export default function IgnitionFinancePage() {
   });
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userPausedRef = useRef<boolean>(false);
 
   const handleCopy = (hex: string) => {
     navigator.clipboard.writeText(hex);
@@ -175,13 +175,35 @@ export default function IgnitionFinancePage() {
     const vid = videoRef.current;
     if (!vid) return;
     if (vid.paused) {
+      userPausedRef.current = false;
       vid.play().catch(() => {});
       setIsVideoPlaying(true);
     } else {
+      userPausedRef.current = true;
       vid.pause();
       setIsVideoPlaying(false);
     }
   };
+
+  // Pause hero showcase video when scrolled offscreen to save mobile/tablet GPU decode
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!userPausedRef.current) {
+            vid.play().catch(() => {});
+          }
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(vid);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleFolder = (folderPath: string) => {
     setExpandedFolders((prev) => ({
@@ -245,7 +267,7 @@ export default function IgnitionFinancePage() {
                   fill
                   priority
                   sizes="100vw"
-                  className="pointer-events-none scale-105 object-cover blur-md brightness-60 select-none"
+                  className="pointer-events-none scale-105 object-cover blur-md brightness-60 transform-gpu select-none"
                 />
                 <div className="bg-background/25 pointer-events-none absolute inset-0 select-none" />
 
@@ -265,7 +287,7 @@ export default function IgnitionFinancePage() {
                         muted
                         loop
                         playsInline
-                        preload="auto"
+                        preload="metadata"
                         className="size-full object-cover"
                         aria-label="Ignition Finance showcase video"
                       />
@@ -370,19 +392,24 @@ export default function IgnitionFinancePage() {
               </div>
               <div className="col-span-12 xl:col-span-10">
                 <div className="text-section text-background grid grid-cols-1 gap-6 font-normal md:grid-cols-2 md:gap-8">
-                  <AnimatedText
-                    as="p"
-                    text="Ignition Finance guides users toward financial independence. It pairs portfolio tracking with Monte Carlo simulations to stress-test retirement plans."
-                    stagger={0.018}
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
                     className="break-inside-avoid"
-                  />
-                  <AnimatedText
-                    as="p"
-                    text="Built natively for Android with Kotlin and Jetpack Compose, featuring offline-first Room persistence and background Firebase sync."
-                    delay={0.14}
-                    stagger={0.018}
+                  >
+                    Ignition Finance guides users toward financial independence. It pairs portfolio tracking with Monte Carlo simulations to stress-test retirement plans.
+                  </motion.p>
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
                     className="break-inside-avoid"
-                  />
+                  >
+                    Built natively for Android with Kotlin and Jetpack Compose, featuring offline-first Room persistence and background Firebase sync.
+                  </motion.p>
                 </div>
               </div>
             </motion.div>

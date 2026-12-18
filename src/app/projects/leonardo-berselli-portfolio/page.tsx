@@ -8,7 +8,6 @@ import StickyPageLayout from "@/components/layout/StickyPageLayout";
 import ContactsSection from "@/components/common/ContactsSection";
 import RevealImage from "@/components/common/RevealImage";
 import GlobeMorph from "@/components/projects/GlobeMorph";
-import { AnimatedText } from "@/components/common/MotionPrimitives";
 import { entranceVariants, motionTokens } from "@/lib/animations";
 
 const COLOR_SWATCHES = [
@@ -123,6 +122,40 @@ export function useMouseParallax() {
 }`,
 };
 
+function LiveCoreLoad({ isEngineActive }: { isEngineActive: boolean }) {
+  const [coreLoad, setCoreLoad] = useState<number>(12);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCoreLoad((prev) => (isEngineActive ? 12 + (prev % 5) : 3));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isEngineActive]);
+
+  return <div className="text-foreground">{coreLoad}%</div>;
+}
+
+function LiveUptime() {
+  const [uptime, setUptime] = useState<number>(38);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setUptime((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const hrs = String(Math.floor(uptime / 3600)).padStart(2, "0");
+  const mins = String(Math.floor((uptime % 3600) / 60)).padStart(2, "0");
+  const secs = String(uptime % 60).padStart(2, "0");
+
+  return (
+    <span className="text-foreground">
+      {hrs}:{mins}:{secs}
+    </span>
+  );
+}
+
 export default function LeonardoBerselliPage() {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(true);
@@ -134,9 +167,7 @@ export default function LeonardoBerselliPage() {
   // LeonardoUI live states
   const [clickCount, setClickCount] = useState<number>(0);
   const [isEngineActive, setEngineActive] = useState<boolean>(true);
-  const [uptime, setUptime] = useState<number>(38);
   const [progress] = useState<number>(100);
-  const [coreLoad, setCoreLoad] = useState<number>(12);
   const [clientEnv, setClientEnv] = useState({
     cores: "24",
     gpu: "Intel",
@@ -146,6 +177,7 @@ export default function LeonardoBerselliPage() {
   });
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userPausedRef = useRef<boolean>(false);
 
   const handleCopy = (hex: string) => {
     navigator.clipboard.writeText(hex);
@@ -157,9 +189,11 @@ export default function LeonardoBerselliPage() {
     const vid = videoRef.current;
     if (!vid) return;
     if (vid.paused) {
+      userPausedRef.current = false;
       vid.play().catch(() => {});
       setIsVideoPlaying(true);
     } else {
+      userPausedRef.current = true;
       vid.pause();
       setIsVideoPlaying(false);
     }
@@ -182,21 +216,27 @@ export default function LeonardoBerselliPage() {
         language: navigator.language || "en-GB",
       });
     }
+  }, []);
 
-    const interval = setInterval(() => {
-      setUptime((prev) => prev + 1);
-      setCoreLoad((prev) => (isEngineActive ? 12 + (prev % 5) : 3));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isEngineActive]);
-
-  const formatUptime = (seconds: number) => {
-    const hrs = Math.floor(seconds / 3600).toString().padStart(2, "0");
-    const mins = Math.floor((seconds % 3600) / 60).toString().padStart(2, "0");
-    const secs = (seconds % 60).toString().padStart(2, "0");
-    return `${hrs}:${mins}:${secs}`;
-  };
+  // Pause hero showcase video when scrolled offscreen to save mobile/tablet GPU decode
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!userPausedRef.current) {
+            vid.play().catch(() => {});
+          }
+        } else {
+          vid.pause();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(vid);
+    return () => observer.disconnect();
+  }, []);
 
   const currentCode = CODE_SNIPPETS[selectedFile] || CODE_SNIPPETS["CodePlaceholder.tsx"];
   const codeLines = currentCode.split("\n");
@@ -253,7 +293,7 @@ export default function LeonardoBerselliPage() {
                   fill
                   priority
                   sizes="100vw"
-                  className="pointer-events-none scale-105 object-cover blur-md brightness-60 select-none"
+                  className="pointer-events-none scale-105 object-cover blur-md brightness-60 transform-gpu select-none"
                 />
                 <div className="bg-background/25 pointer-events-none absolute inset-0 select-none" />
 
@@ -273,7 +313,7 @@ export default function LeonardoBerselliPage() {
                         muted
                         loop
                         playsInline
-                        preload="auto"
+                        preload="metadata"
                         className="size-full object-cover"
                         aria-label="Leonardo Berselli's Portfolio showcase video"
                       />
@@ -378,19 +418,24 @@ export default function LeonardoBerselliPage() {
               </div>
               <div className="col-span-12 xl:col-span-10">
                 <div className="text-section text-background grid grid-cols-1 gap-6 font-normal md:grid-cols-2 md:gap-8">
-                  <AnimatedText
-                    as="p"
-                    text="Leonardo Berselli is a Machine Learning Engineer. His portfolio features a highly interactive, techy aesthetic inspired by the world of informatics."
-                    stagger={0.018}
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
                     className="break-inside-avoid"
-                  />
-                  <AnimatedText
-                    as="p"
-                    text="The main site is built using Next.js, Tailwind, and Motion, with custom Three.js WebGL integrated as refined interactive details."
-                    delay={0.14}
-                    stagger={0.018}
+                  >
+                    Leonardo Berselli is a Machine Learning Engineer. His portfolio features a highly interactive, techy aesthetic inspired by the world of informatics.
+                  </motion.p>
+                  <motion.p
+                    variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
+                    initial="initial"
+                    whileInView="visible"
+                    viewport={{ once: true, amount: "some" }}
                     className="break-inside-avoid"
-                  />
+                  >
+                    The main site is built using Next.js, Tailwind, and Motion, with custom Three.js WebGL integrated as refined interactive details.
+                  </motion.p>
                 </div>
               </div>
             </motion.div>
@@ -650,7 +695,7 @@ export default function LeonardoBerselliPage() {
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] text-neutral font-mono uppercase">
                             <div>
                               <div className="text-neutral">CORE_LOAD:</div>
-                              <div className="text-foreground">{coreLoad}%</div>
+                              <LiveCoreLoad isEngineActive={isEngineActive} />
                             </div>
                             <div>
                               <div className="text-neutral">UDP_LAT:</div>
@@ -701,7 +746,7 @@ export default function LeonardoBerselliPage() {
                             </div>
                             <div className="flex justify-between border-b border-foreground/10 py-0.5">
                               <span className="text-neutral">UPTIME</span>
-                              <span className="text-foreground">{formatUptime(uptime)}</span>
+                              <LiveUptime />
                             </div>
                             <div className="flex justify-between py-0.5">
                               <span className="text-neutral">CONNECTION</span>
