@@ -274,10 +274,10 @@ export default function HowIWorkSection() {
       <motion.h2
         id="how-i-work-heading"
         className="text-caption md:text-body uppercase text-neutral-dark"
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       >
         HOW I WORK
       </motion.h2>
@@ -309,10 +309,10 @@ export default function HowIWorkSection() {
             data-sound="click"
             className="bg-card-dark relative col-span-4 aspect-3/4 w-full cursor-pointer overflow-hidden sm:col-span-5 sm:col-start-1 md:col-span-4 md:col-start-5 md:aspect-3/4 lg:col-span-3 lg:col-start-8 lg:aspect-auto lg:h-full lg:cursor-default xl:col-span-3 xl:col-start-10"
             onClick={advanceNextWord}
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.3, ease: "easeOut" }}
+            viewport={{ once: true, amount: "some" }}
+            transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           >
             {WORK_WORDS.map((word) => {
               const isActive = activeWord === word;
@@ -320,9 +320,9 @@ export default function HowIWorkSection() {
                 <motion.div
                   key={word}
                   className="absolute inset-0 overflow-hidden"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: isActive ? 1 : 0 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 1.03 }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <video
                     ref={videoRefs[word]}

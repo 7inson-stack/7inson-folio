@@ -116,17 +116,17 @@ const ALL_TECH_ITEMS: TechItem[] = [...TECH_ROW_1, ...TECH_ROW_2];
 
 const CELL_SPRING = {
   type: "spring" as const,
-  stiffness: 170,
-  damping: 24,
-  mass: 0.9,
+  stiffness: 150,
+  damping: 22,
+  mass: 0.85,
 };
 
 const headingVariants = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: "easeOut" as const },
+    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const },
   },
 };
 
@@ -134,8 +134,8 @@ const containerVariants = {
   initial: {},
   visible: {
     transition: {
-      delayChildren: 0.15,
-      staggerChildren: 0.08,
+      delayChildren: 0.1,
+      staggerChildren: 0.06,
     },
   },
 };
@@ -144,18 +144,18 @@ const tightContainerVariants = {
   initial: {},
   visible: {
     transition: {
-      delayChildren: 0.15,
-      staggerChildren: 0.05,
+      delayChildren: 0.1,
+      staggerChildren: 0.045,
     },
   },
 };
 
 const itemVariants = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: "easeOut" as const },
+    transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] as const },
   },
 };
 
@@ -221,8 +221,9 @@ function TechCell({
               }}
               animate={{
                 backgroundColor: isActive ? "#f6f6f6" : "#0a0a0a",
+                scale: isActive ? 1.06 : 1,
               }}
-              transition={{ duration: 0.15 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
         </a>
@@ -271,9 +272,12 @@ export default function TechStackSection() {
     };
   }, []);
 
-  // Scroll highlight for mobile viewport
+  // Scroll highlight for mobile viewport (rAF-throttled for 60/120fps smoothness)
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId = 0;
+
+    const updateScrollHighlight = () => {
+      rafId = 0;
       if (typeof window === "undefined") return;
       if (!window.matchMedia("(max-width: 1023px)").matches) return;
       if (!mobileGridRef.current) return;
@@ -293,20 +297,25 @@ export default function TechStackSection() {
 
       const index = Math.floor(ratio * activeList.length);
       const targetCell = activeList[index]?.cellId;
-      if (targetCell) {
-        if (targetCell !== lastScrollCellRef.current) {
-          lastScrollCellRef.current = targetCell;
-          if (rect.top < triggerY && rect.bottom > 0.3 * viewportH) {
-            playHoverSound();
-          }
+      if (targetCell && targetCell !== lastScrollCellRef.current) {
+        lastScrollCellRef.current = targetCell;
+        if (rect.top < triggerY && rect.bottom > 0.3 * viewportH) {
+          playHoverSound();
         }
         setActiveCellId(targetCell);
+      }
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateScrollHighlight);
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
     };
