@@ -457,9 +457,16 @@ export default function ParticleTextHeading({
     let smoothPointerY = -1e4;
     let pointerActiveSmooth = false;
 
+    const wakeLoop = () => {
+      if (!disposed && !animationFrame && visible && !document.hidden) {
+        lastTime = 0;
+        animationFrame = requestAnimationFrame(render);
+      }
+    };
+
     const render = (time: number) => {
       if (disposed) return;
-      animationFrame = requestAnimationFrame(render);
+      animationFrame = 0;
       if (!visible || !width || !height || particles.length === 0) return;
 
       const delta = lastTime ? Math.min(2, (time - lastTime) / 16.67) : 1;
@@ -611,7 +618,40 @@ export default function ParticleTextHeading({
         }
         context.restore();
       }
+
+      const settledDone =
+        allSettled &&
+        !pointerInRange &&
+        wobble === 0 &&
+        (variant !== "desktop-hero" || vectorBlend >= 0.999);
+
+      if (!settledDone && visible && !document.hidden) {
+        animationFrame = requestAnimationFrame(render);
+      }
     };
+
+    const onWakePointerMove = (e: PointerEvent) => {
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      hasPointer = true;
+      wakeLoop();
+    };
+    const onWakeTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      lastClientX = t.clientX;
+      lastClientY = t.clientY;
+      hasPointer = true;
+      wakeLoop();
+    };
+    const onVisibilityWake = () => {
+      if (!document.hidden && visible) wakeLoop();
+    };
+
+    window.addEventListener("pointermove", onWakePointerMove, { passive: true });
+    window.addEventListener("touchstart", onWakeTouchMove, { passive: true });
+    window.addEventListener("touchmove", onWakeTouchMove, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityWake);
 
     animationFrame = requestAnimationFrame(render);
 
@@ -624,9 +664,13 @@ export default function ParticleTextHeading({
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("touchstart", onWindowTouchMove);
       window.removeEventListener("touchmove", onWindowTouchMove);
+      window.removeEventListener("pointermove", onWakePointerMove);
+      window.removeEventListener("touchstart", onWakeTouchMove);
+      window.removeEventListener("touchmove", onWakeTouchMove);
       window.removeEventListener("touchend", onPointerLeave);
       window.removeEventListener("touchcancel", onPointerLeave);
       document.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibilityWake);
     };
   }, [text, speed, pointerRadius, pointerStrength, drift, maxDPR, scaleX, scaleY]);
 

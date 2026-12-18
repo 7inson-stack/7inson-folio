@@ -152,14 +152,52 @@ export default function DotGridBackground({
       buildDots();
     }
 
+    let isVisible = true;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const startLoop = () => {
+      if (!raf && isVisible && !document.hidden && !reduceMotion) {
+        prevTs = performance.now();
+        raf = requestAnimationFrame(loop);
+      }
+    };
+
+    const drawStaticOnce = () => {
+      if (!raf) {
+        loop(performance.now());
+      }
+    };
+
     const ro = new ResizeObserver(() => {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         resizeRaf = 0;
         resize();
+        drawStaticOnce();
       });
     });
     ro.observe(canvas);
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) {
+                drawStaticOnce();
+                if (hovering) startLoop();
+              } else if (raf) {
+                cancelAnimationFrame(raf);
+                raf = 0;
+              }
+            },
+            { threshold: 0 }
+          )
+        : null;
+    io?.observe(canvas);
+
     resize();
 
     // Track mouse & touch on window so pointer-events-none canvas still receives reactive events
@@ -175,11 +213,13 @@ export default function DotGridBackground({
         mouse.x = clientX - rect.left;
         mouse.y = clientY - rect.top;
         hovering = true;
+        startLoop();
       } else if (hovering) {
         mouse.x = -9999;
         mouse.y = -9999;
         hovering = false;
         leaveTs = performance.now();
+        startLoop();
       }
     };
 
@@ -193,10 +233,23 @@ export default function DotGridBackground({
     };
 
     const handleMouseLeave = () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
-      hovering = false;
-      leaveTs = performance.now();
+      if (hovering) {
+        mouse.x = -9999;
+        mouse.y = -9999;
+        hovering = false;
+        leaveTs = performance.now();
+        startLoop();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!document.hidden && isVisible) {
+        drawStaticOnce();
+        if (hovering) startLoop();
+      }
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
@@ -205,9 +258,10 @@ export default function DotGridBackground({
     window.addEventListener("touchend", handleMouseLeave, { passive: true });
     window.addEventListener("touchcancel", handleMouseLeave, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     function loop(ts: number) {
-      raf = requestAnimationFrame(loop);
+      raf = 0;
       const dt = Math.min((ts - (prevTs || ts)) / 1000, 0.05);
       prevTs = ts;
       const cfg = cfgRef.current;
@@ -265,20 +319,26 @@ export default function DotGridBackground({
         ctx!.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})`;
         ctx!.fill();
       }
+
+      if ((hovering || decay > 0.001) && isVisible && !document.hidden && !reduceMotion) {
+        raf = requestAnimationFrame(loop);
+      }
     }
 
-    raf = requestAnimationFrame(loop);
+    drawStaticOnce();
 
     return () => {
       cancelAnimationFrame(raf);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       ro.disconnect();
+      io?.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchstart", handleTouchMove);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleMouseLeave);
       window.removeEventListener("touchcancel", handleMouseLeave);
       document.removeEventListener("mouseleave", handleMouseLeave);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 

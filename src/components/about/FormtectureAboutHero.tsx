@@ -74,10 +74,10 @@ export default function FormtectureAboutHero() {
                 <div className="mt-[clamp(2rem,4svh,3rem)] md:max-lg:mt-5">
                   <Link
                     href="#tech-stack-section"
-                    className="inline-flex items-center gap-3.5 rounded-[2px] border border-[#080808] bg-[#080808] px-[clamp(1.8rem,2.6vw,3rem)] py-[clamp(0.95rem,1.6svh,1.4rem)] text-[clamp(1rem,min(1.25vw,2svh),1.38rem)] md:max-lg:px-5 md:max-lg:py-3 md:max-lg:text-[0.85rem] font-mono font-normal leading-[1.2] tracking-[0.16em] uppercase text-white transition-colors duration-200 hover:bg-[#1e1e1e]"
+                    className="group inline-flex items-center gap-3.5 rounded-[2px] border border-[#080808] bg-[#080808] px-[clamp(1.8rem,2.6vw,3rem)] py-[clamp(0.95rem,1.6svh,1.4rem)] text-[clamp(1rem,min(1.25vw,2svh),1.38rem)] md:max-lg:px-5 md:max-lg:py-3 md:max-lg:text-[0.85rem] font-mono font-normal leading-[1.2] tracking-[0.16em] uppercase text-white transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#1e1e1e] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <span>EXPLORE STACK</span>
-                    <span>↗</span>
+                    <span className="transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
                   </Link>
                 </div>
               </div>

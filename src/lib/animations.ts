@@ -2,16 +2,17 @@ import { Variants } from "framer-motion";
 
 export const motionTokens = {
   duration: {
-    smooth: 0.4,
+    micro: 0.16,
+    smooth: 0.45,
     base: 0.3,
     fast: 0.2,
   },
   delay: {
     none: 0,
-    short: 0.15,
-    base: 0.3,
-    long: 0.45,
-    longer: 0.6,
+    short: 0.12,
+    base: 0.25,
+    long: 0.4,
+    longer: 0.55,
   },
   distance: {
     hero: 48,
@@ -22,9 +23,14 @@ export const motionTokens = {
     standard: [0.16, 1, 0.3, 1] as const,
     easeOut: "easeOut" as const,
   },
+  spring: {
+    snappy: { type: "spring" as const, stiffness: 280, damping: 24, mass: 0.8 },
+    smooth: { type: "spring" as const, stiffness: 170, damping: 22, mass: 0.85 },
+    gentle: { type: "spring" as const, stiffness: 120, damping: 20, mass: 1 },
+  },
   stagger: {
-    loose: 0.1,
-    base: 0.08,
+    loose: 0.08,
+    base: 0.06,
   },
 };
 

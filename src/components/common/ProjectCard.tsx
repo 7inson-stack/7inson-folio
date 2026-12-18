@@ -91,7 +91,7 @@ export default function ProjectCard({
         ref={cardRef}
         data-project-card="true"
         data-project-id={id}
-        className="group bg-[#1e1e1e] flex w-full flex-col p-4 pb-8 cursor-pointer select-none"
+        className="group bg-[#1e1e1e] flex w-full flex-col p-4 pb-8 cursor-pointer select-none transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         href={href}
         onMouseEnter={handleMouseEnter}
         onMouseMove={handleMouseMove}
@@ -105,8 +105,8 @@ export default function ProjectCard({
           className="relative aspect-4/3 w-full overflow-hidden select-none"
           initial={{ clipPath: "inset(14% 0% 0% 0%)", opacity: 0 }}
           whileInView={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Static image overscaled to 1.1 for subtle parallax feeling */}
           <div
