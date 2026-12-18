@@ -41,7 +41,7 @@ export default function ContactsSection({ standalone = false, className = "" }: 
           <HeadingTag
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             variants={{
               hidden: {},
               visible: { transition: { staggerChildren: 0.08 } },

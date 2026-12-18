@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { useState, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, LayoutGroup } from "framer-motion";
 import { Play, Pause, Folder, FolderOpen, ChevronRight, File, Star, Download, CandlestickChart, CircleDollarSign } from "lucide-react";
 import StickyPageLayout from "@/components/layout/StickyPageLayout";
 import ContactsSection from "@/components/common/ContactsSection";
 import RevealImage from "@/components/common/RevealImage";
+import { AnimatedText } from "@/components/common/MotionPrimitives";
 import { entranceVariants, motionTokens } from "@/lib/animations";
 
 const COLOR_SWATCHES = [
@@ -369,24 +370,19 @@ export default function IgnitionFinancePage() {
               </div>
               <div className="col-span-12 xl:col-span-10">
                 <div className="text-section text-background grid grid-cols-1 gap-6 font-normal md:grid-cols-2 md:gap-8">
-                  <motion.p
-                    variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
-                    initial="initial"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: "some" }}
+                  <AnimatedText
+                    as="p"
+                    text="Ignition Finance guides users toward financial independence. It pairs portfolio tracking with Monte Carlo simulations to stress-test retirement plans."
+                    stagger={0.018}
                     className="break-inside-avoid"
-                  >
-                    Ignition Finance guides users toward financial independence. It pairs portfolio tracking with Monte Carlo simulations to stress-test retirement plans.
-                  </motion.p>
-                  <motion.p
-                    variants={entranceVariants(motionTokens.delay.base, motionTokens.distance.base)}
-                    initial="initial"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: "some" }}
+                  />
+                  <AnimatedText
+                    as="p"
+                    text="Built natively for Android with Kotlin and Jetpack Compose, featuring offline-first Room persistence and background Firebase sync."
+                    delay={0.14}
+                    stagger={0.018}
                     className="break-inside-avoid"
-                  >
-                    Built natively for Android with Kotlin and Jetpack Compose, featuring offline-first Room persistence and background Firebase sync.
-                  </motion.p>
+                  />
                 </div>
               </div>
             </motion.div>
@@ -792,6 +788,7 @@ export default function IgnitionFinancePage() {
                             </div>
 
                             {/* Subfolders & Root Files */}
+                            <LayoutGroup id="ign-arch-files">
                             <div className="relative pl-3 border-l border-neutral/30 ml-1.5 mt-1">
                               {ARCHITECTURE_FOLDERS.map((folder) => {
                                 const isExpanded = !!expandedFolders[folder.path];
@@ -825,14 +822,21 @@ export default function IgnitionFinancePage() {
                                             key={file}
                                             type="button"
                                             onClick={() => setSelectedFile(file)}
-                                            className={`flex items-center gap-1.5 py-0.5 text-left cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150 ${
+                                            className={`relative flex items-center gap-1.5 py-0.5 px-1.5 -mx-1.5 rounded-xs text-left cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150 ${
                                               selectedFile === file
                                                 ? "text-accent font-medium"
                                                 : "text-neutral hover:text-foreground"
                                             }`}
                                           >
-                                            <File className="size-3 shrink-0" />
-                                            <span className="text-caption md:text-body leading-tight">
+                                            {selectedFile === file && (
+                                              <motion.span
+                                                layoutId="ign-active-file-bg"
+                                                transition={motionTokens.spring.smooth}
+                                                className="absolute inset-0 rounded-xs bg-accent/10 pointer-events-none"
+                                              />
+                                            )}
+                                            <File className="relative z-10 size-3 shrink-0" />
+                                            <span className="relative z-10 text-caption md:text-body leading-tight">
                                               {file}
                                             </span>
                                           </button>
@@ -849,19 +853,27 @@ export default function IgnitionFinancePage() {
                                   key={file}
                                   type="button"
                                   onClick={() => setSelectedFile(file)}
-                                  className={`flex items-center gap-1.5 py-0.5 text-left cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150 pl-4 ${
+                                  className={`relative flex items-center gap-1.5 py-0.5 px-1.5 -mx-1.5 rounded-xs text-left cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150 pl-4 ${
                                     selectedFile === file
                                       ? "text-accent font-medium"
                                       : "text-neutral hover:text-foreground"
                                   }`}
                                 >
-                                  <File className="size-3 shrink-0" />
-                                  <span className="text-caption md:text-body leading-tight">
+                                  {selectedFile === file && (
+                                    <motion.span
+                                      layoutId="ign-active-file-bg"
+                                      transition={motionTokens.spring.smooth}
+                                      className="absolute inset-0 rounded-xs bg-accent/10 pointer-events-none"
+                                    />
+                                  )}
+                                  <File className="relative z-10 size-3 shrink-0" />
+                                  <span className="relative z-10 text-caption md:text-body leading-tight">
                                     {file}
                                   </span>
                                 </button>
                               ))}
                             </div>
+                            </LayoutGroup>
                           </div>
                         </div>
                       </div>

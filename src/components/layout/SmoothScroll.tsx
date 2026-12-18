@@ -43,15 +43,21 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
+    const isTouchMobile =
+      typeof window !== "undefined" &&
+      (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768);
+
+    const lenis = isTouchMobile
+      ? null
+      : new Lenis({
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          orientation: "vertical",
+          gestureOrientation: "vertical",
+          smoothWheel: true,
+          wheelMultiplier: 1,
+          touchMultiplier: 2,
+        });
     lenisRef.current = lenis;
 
     if (typeof window !== "undefined" && !window.location.hash) {
@@ -59,16 +65,18 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         window.history.scrollRestoration = "manual";
       }
       window.scrollTo(0, 0);
-      lenis.scrollTo(0, { immediate: true });
+      lenis?.scrollTo(0, { immediate: true });
     }
 
     let rafId = 0;
     function raf(time: number) {
-      lenis.raf(time);
+      lenis?.raf(time);
       rafId = requestAnimationFrame(raf);
     }
 
-    rafId = requestAnimationFrame(raf);
+    if (lenis) {
+      rafId = requestAnimationFrame(raf);
+    }
 
     let syncRafId = 0;
     let lastMarginBottom = "";
@@ -84,6 +92,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         wrapper.style.marginBottom = nextMarginBottom;
       }
       if (
+        lenis &&
         window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches &&
         document.querySelector('[data-contacts-page="true"]')
       ) {
@@ -108,9 +117,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     window.addEventListener("resize", scheduleSync, { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       if (syncRafId) cancelAnimationFrame(syncRafId);
-      lenis.destroy();
+      lenis?.destroy();
       lenisRef.current = null;
       syncRef.current = null;
       resizeObserver?.disconnect();

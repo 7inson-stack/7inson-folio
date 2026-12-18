@@ -85,8 +85,9 @@ export default function CursorDotTrail({
     if (reducedMq.matches) return;
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (!finePointer) return;
     isMouseModeRef.current = finePointer;
-    cursorAlphaRef.current = finePointer ? 1 : 0;
+    cursorAlphaRef.current = 1;
 
     setMounted(true);
   }, []);
@@ -199,6 +200,12 @@ export default function CursorDotTrail({
 
     const lerp = (from: number, to: number, amt: number) => from + (to - from) * amt;
 
+    let lastHitX = -9999;
+    let lastHitY = -9999;
+    let cachedEl: Element | null = null;
+    let cachedHideTrail = false;
+    let cachedInvertColor = false;
+
     const animate = () => {
       const now = performance.now();
       const dt = Math.min(now - lastTimeRef.current, 33);
@@ -233,14 +240,24 @@ export default function CursorDotTrail({
       }
       pointsRef.current = pointsRef.current.filter((p) => p.age < trailDuration);
 
-      // Element under cursor
-      const el = document.elementFromPoint(targetRef.current.x, targetRef.current.y);
+      // Element under cursor (only query DOM when pointer moved > 2px to avoid per-frame layout sync)
+      const hitDx = targetRef.current.x - lastHitX;
+      const hitDy = targetRef.current.y - lastHitY;
+      if (hitDx * hitDx + hitDy * hitDy > 4) {
+        lastHitX = targetRef.current.x;
+        lastHitY = targetRef.current.y;
+        cachedEl = document.elementFromPoint(lastHitX, lastHitY);
+        cachedHideTrail = !!cachedEl?.closest(
+          '[aria-label~="trail{hide}"],[data-framer-name~="trail{hide}"]'
+        );
+        cachedInvertColor = !!cachedEl?.closest(
+          '[aria-label~="trail{invert-color}"],[data-framer-name~="trail{invert-color}"]'
+        );
+      }
+      const el = cachedEl;
 
       // Hide trail check
-      const isHideTrail = !!el?.closest(
-        '[aria-label~="trail{hide}"],[data-framer-name~="trail{hide}"]'
-      );
-      if (isHideTrail) {
+      if (cachedHideTrail) {
         ctx.restore();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         animRef.current = requestAnimationFrame(animate);
@@ -248,10 +265,7 @@ export default function CursorDotTrail({
       }
 
       // Invert color check
-      const isInvertColor = !!el?.closest(
-        '[aria-label~="trail{invert-color}"],[data-framer-name~="trail{invert-color}"]'
-      );
-      const currentColor = isInvertColor ? colorInverted : color;
+      const currentColor = cachedInvertColor ? colorInverted : color;
 
       // Draw dot trail ribbon
       if (pointsRef.current.length > 1) {

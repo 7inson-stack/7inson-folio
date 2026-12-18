@@ -40,7 +40,7 @@ export default function FormtectureContactBlock({
       setTouchPill(id);
       pillTimerRef.current = setTimeout(() => {
         setTouchPill((prev) => (prev === id ? null : prev));
-      }, 540);
+      }, 650);
     });
   };
 
@@ -51,7 +51,7 @@ export default function FormtectureContactBlock({
       setTouchSocial(label);
       socialTimerRef.current = setTimeout(() => {
         setTouchSocial((prev) => (prev === label ? null : prev));
-      }, 540);
+      }, 650);
     });
   };
 
@@ -116,7 +116,7 @@ export default function FormtectureContactBlock({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           className={`flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center max-md:gap-4 gap-3.5 sm:gap-4 w-full ${standalone ? "md:max-lg:flex-col md:max-lg:items-stretch md:max-lg:gap-4 lg:w-auto" : "md:w-auto"}`}
         >
@@ -126,15 +126,17 @@ export default function FormtectureContactBlock({
             aria-label={`Send email to ${email}`}
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             whileTap={{ scale: 0.98 }}
             onTouchStart={() => triggerTouchPill("email")}
             className={`bg-[#101010] group relative h-auto w-full ${standalone ? "md:max-lg:w-full lg:w-[320px]" : "sm:w-[290px] md:max-lg:w-[270px] md:w-[320px]"} cursor-pointer rounded-full border border-[#1e1e1e] p-1 outline-none shrink-0`}
           >
             <span
-              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
-                touchPill === "email" ? "[clip-path:inset(0_0_0_0_round_9999px)]" : ""
+              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
+                touchPill === "email"
+                  ? "[clip-path:inset(0_0_0_0_round_9999px)]"
+                  : "[clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)]"
               }`}
               aria-hidden="true"
             />
@@ -176,15 +178,17 @@ export default function FormtectureContactBlock({
             aria-label={`Chat on WhatsApp at ${phone}`}
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: "some" }}
             transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             whileTap={{ scale: 0.98 }}
             onTouchStart={() => triggerTouchPill("whatsapp")}
             className={`bg-[#101010] group relative h-auto w-full ${standalone ? "md:max-lg:w-full lg:w-[260px]" : "sm:w-[240px] md:max-lg:w-[230px] md:w-[260px]"} cursor-pointer rounded-full border border-[#1e1e1e] p-1 outline-none shrink-0`}
           >
             <span
-              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] [clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
-                touchPill === "whatsapp" ? "[clip-path:inset(0_0_0_0_round_9999px)]" : ""
+              className={`circle bg-white m-0 block h-12 w-full rounded-full transition-[clip-path] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:[clip-path:inset(0_0_0_0_round_9999px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_9999px)] ${
+                touchPill === "whatsapp"
+                  ? "[clip-path:inset(0_0_0_0_round_9999px)]"
+                  : "[clip-path:inset(0_calc(100%-3rem)_0_0_round_9999px)]"
               }`}
               aria-hidden="true"
             />
@@ -223,7 +227,7 @@ export default function FormtectureContactBlock({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className={`w-full ${standalone ? "lg:w-auto lg:ml-auto lg:flex-row lg:items-center lg:gap-8 xl:gap-10" : "md:w-auto md:ml-auto"} flex flex-col items-stretch shrink-0`}
           role="list"
@@ -239,7 +243,7 @@ export default function FormtectureContactBlock({
                 onTouchStart={() => triggerTouchSocial(item.label)}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{ duration: 0.45, delay: 0.06 * idx, ease: [0.16, 1, 0.3, 1] }}
                 style={
                   {
@@ -295,7 +299,7 @@ export default function FormtectureContactBlock({
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true, amount: 0.1 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, delay: 0.2 }}
           className={`w-full flex items-center justify-between pt-2 pb-4 max-md:text-[13px] max-md:tracking-[0.14em] max-md:text-neutral text-xs font-mono tracking-[0.16em] uppercase text-neutral/70 ${pushCopyrightBottomOnTablet ? "md:max-lg:mt-auto" : ""}`}
         >

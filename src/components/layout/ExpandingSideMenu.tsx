@@ -238,10 +238,17 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
 
     let rafId = 0;
     const start = performance.now();
+    let lastDraw = 0;
+    const isMobileViewport = window.innerWidth < 768;
 
     const render = (now: number) => {
-      if (!paused) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!paused && !document.hidden) {
+        if (isMobileViewport && now - lastDraw < 32) {
+          rafId = requestAnimationFrame(render);
+          return;
+        }
+        lastDraw = now;
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1 : 1.5);
         const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
         const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
         if (canvas.width !== w || canvas.height !== h) {
@@ -267,7 +274,7 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
         gl.uniform1f(uSpeed, 0.35);
         gl.uniform1f(uTurbAmp, 0.6);
         gl.uniform1f(uTurbFreq, 0.5);
-        gl.uniform1f(uTurbIter, 7);
+        gl.uniform1f(uTurbIter, isMobileViewport ? 4 : 7);
         gl.uniform1f(uWaveFreq, 3.0);
 
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -275,8 +282,17 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
       }
     };
 
+    const onVis = () => {
+      if (!document.hidden && !paused) {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
+
     rafId = requestAnimationFrame(render);
     return () => {
+      document.removeEventListener("visibilitychange", onVis);
       cancelAnimationFrame(rafId);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
