@@ -212,16 +212,20 @@ export default function LeonardoBerselliPage() {
           <div className="my-auto flex w-full flex-col gap-20 max-md:gap-12">
             {/* Header: Title and Year */}
             <div className="flex flex-col">
-              <motion.h1
+              <h1
                 id="project-detail-title"
-                className="text-display-md text-background relative z-10 -ml-1"
+                className="text-display-md text-background relative z-10 -ml-1 overflow-hidden pb-[0.12em] -mb-[0.12em]"
                 aria-label="Leonardo Berselli's Portfolio - Project heading"
-                variants={entranceVariants(motionTokens.delay.none, motionTokens.distance.hero)}
-                initial="initial"
-                animate="visible"
               >
-                Leonardo Berselli&apos;s Portfolio
-              </motion.h1>
+                <motion.span
+                  className="inline-block"
+                  initial={{ y: "100%", opacity: 0 }}
+                  animate={{ y: "0%", opacity: 1 }}
+                  transition={{ duration: 0.65, ease: motionTokens.easing.standard }}
+                >
+                  Leonardo Berselli&apos;s Portfolio
+                </motion.span>
+              </h1>
               <motion.p
                 className="text-section text-neutral-dark mt-3 font-normal"
                 variants={entranceVariants(motionTokens.delay.short, motionTokens.distance.base)}
@@ -488,7 +492,13 @@ export default function LeonardoBerselliPage() {
                       </div>
                       <div className="grid w-full gap-4 pb-2 pl-2 grid-cols-2">
                         {/* Column 1: Neue Haas Grotesk */}
-                        <div className="flex flex-col items-start justify-end font-sans">
+                        <motion.div
+                          variants={entranceVariants(0.06, 16, 0.5)}
+                          initial="initial"
+                          whileInView="visible"
+                          viewport={{ once: true, amount: "some" }}
+                          className="flex flex-col items-start justify-end font-sans"
+                        >
                           <span className="text-display-md sm:text-display-lg xl:text-display-xl text-neutral leading-none font-normal select-none">
                             Aa
                           </span>
@@ -503,10 +513,16 @@ export default function LeonardoBerselliPage() {
                             <span>Roman 400</span>
                             <span>Bold 700</span>
                           </div>
-                        </div>
+                        </motion.div>
 
                         {/* Column 2: PP Neue Montreal */}
-                        <div className="flex flex-col items-start justify-end font-sans">
+                        <motion.div
+                          variants={entranceVariants(0.14, 16, 0.5)}
+                          initial="initial"
+                          whileInView="visible"
+                          viewport={{ once: true, amount: "some" }}
+                          className="flex flex-col items-start justify-end font-sans"
+                        >
                           <span className="text-display-md sm:text-display-lg xl:text-display-xl text-neutral leading-none font-normal select-none">
                             Aa
                           </span>
@@ -521,7 +537,7 @@ export default function LeonardoBerselliPage() {
                             <span>Regular 400</span>
                             <span>Semibold 600</span>
                           </div>
-                        </div>
+                        </motion.div>
                       </div>
                     </div>
                   </motion.div>
@@ -545,20 +561,26 @@ export default function LeonardoBerselliPage() {
                         {/* Interactive UI Kit Buttons & Engine Toggle */}
                         <div className="w-full space-y-2 text-foreground">
                           <div className="flex flex-wrap items-center gap-2">
-                            <button
+                            <motion.button
                               type="button"
                               onClick={() => setClickCount((c) => c + 1)}
-                              className="px-3 py-1 bg-foreground text-card-dark font-mono text-xs uppercase font-bold rounded-xs cursor-pointer active:scale-95 transition-transform"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.94 }}
+                              transition={{ duration: 0.15, ease: motionTokens.easing.standard }}
+                              className="px-3 py-1 bg-foreground text-card-dark font-mono text-xs uppercase font-bold rounded-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-accent"
                             >
                               Click ({clickCount})
-                            </button>
-                            <button
+                            </motion.button>
+                            <motion.button
                               type="button"
                               onClick={() => setClickCount(0)}
-                              className="px-3 py-1 border border-foreground/20 text-foreground font-mono text-xs uppercase rounded-xs cursor-pointer hover:bg-foreground/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent transition-[background-color,transform] duration-150"
+                              whileHover={{ scale: 1.03 }}
+                              whileTap={{ scale: 0.94 }}
+                              transition={{ duration: 0.15, ease: motionTokens.easing.standard }}
+                              className="px-3 py-1 border border-foreground/20 text-foreground font-mono text-xs uppercase rounded-xs cursor-pointer hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-accent transition-colors duration-150"
                             >
                               Reset
-                            </button>
+                            </motion.button>
                             <button
                               type="button"
                               disabled
@@ -833,10 +855,10 @@ export default function LeonardoBerselliPage() {
                                     <button
                                       type="button"
                                       onClick={() => toggleFolder(folder.path)}
-                                      className="flex w-full items-center gap-1.5 py-0.5 text-left cursor-pointer hover:text-foreground text-neutral"
+                                      className="flex w-full items-center gap-1.5 py-0.5 text-left cursor-pointer hover:text-foreground text-neutral active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150"
                                     >
                                       <ChevronRight
-                                        className={`size-3 shrink-0 transition-transform ${
+                                        className={`size-3 shrink-0 transition-transform duration-200 ${
                                           isExpanded ? "rotate-90" : ""
                                         }`}
                                       />
@@ -847,13 +869,18 @@ export default function LeonardoBerselliPage() {
                                     </button>
 
                                     {isExpanded && (
-                                      <div className="pl-4 flex flex-col">
+                                      <motion.div
+                                        initial={{ opacity: 0, y: -4 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ duration: 0.2, ease: motionTokens.easing.standard }}
+                                        className="pl-4 flex flex-col"
+                                      >
                                         {folder.files.map((file) => (
                                           <button
                                             key={file}
                                             type="button"
                                             onClick={() => setSelectedFile(file)}
-                                            className={`flex items-center gap-1.5 py-0.5 text-left cursor-pointer transition-colors ${
+                                            className={`flex items-center gap-1.5 py-0.5 text-left cursor-pointer active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-accent transition-[color,transform] duration-150 ${
                                               selectedFile === file
                                                 ? "text-accent font-medium"
                                                 : "text-neutral hover:text-foreground"
@@ -865,7 +892,7 @@ export default function LeonardoBerselliPage() {
                                             </span>
                                           </button>
                                         ))}
-                                      </div>
+                                      </motion.div>
                                     )}
                                   </div>
                                 );
