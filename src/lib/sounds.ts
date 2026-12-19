@@ -145,3 +145,34 @@ export function playPopSound() {
     osc.stop(now + 0.042);
   });
 }
+
+/**
+ * Crisp, understated startup/ready chime when the preloader completes.
+ */
+export function playStartupSound() {
+  withRunningAudio((ctx) => {
+    const now = ctx.currentTime;
+
+    const notes = [
+      { freq: 440, delay: 0, dur: 0.18, gain: 0.04 },
+      { freq: 659.25, delay: 0.075, dur: 0.26, gain: 0.045 },
+    ];
+
+    for (const n of notes) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startAt = now + n.delay;
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(n.freq, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(n.gain, startAt + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, startAt + n.dur);
+
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(startAt);
+      osc.stop(startAt + n.dur + 0.01);
+    }
+  });
+}

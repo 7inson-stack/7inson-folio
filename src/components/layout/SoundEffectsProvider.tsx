@@ -10,8 +10,8 @@ export default function SoundEffectsProvider() {
     let lastHoverTarget: Element | null = null;
     let lastHoverTime = 0;
 
-    // Unlock Web Audio on first touch gesture for iOS Safari / Android Chrome
-    const handleFirstTouch = () => {
+    // Unlock Web Audio on first user gesture for Chrome / iOS Safari / Android
+    const handleUnlock = () => {
       unlockAudio();
     };
 
@@ -62,14 +62,20 @@ export default function SoundEffectsProvider() {
       if (target && !target.closest('[data-sound="none"]')) playClickSound();
     };
 
-    document.addEventListener("touchstart", handleFirstTouch, { passive: true, once: true });
+    document.addEventListener("touchstart", handleUnlock, { passive: true, capture: true, once: true });
+    document.addEventListener("mousedown", handleUnlock, { passive: true, capture: true, once: true });
+    document.addEventListener("click", handleUnlock, { passive: true, capture: true, once: true });
+    document.addEventListener("keydown", handleUnlock, { passive: true, capture: true, once: true });
     document.addEventListener("pointerdown", handlePointerDown, { passive: true });
     document.addEventListener("pointerover", handlePointerOver, { passive: true });
     document.addEventListener("pointerout", handlePointerOut, { passive: true });
     document.addEventListener("keydown", handleKeyDown, { passive: true });
 
     return () => {
-      document.removeEventListener("touchstart", handleFirstTouch);
+      document.removeEventListener("touchstart", handleUnlock, true);
+      document.removeEventListener("mousedown", handleUnlock, true);
+      document.removeEventListener("click", handleUnlock, true);
+      document.removeEventListener("keydown", handleUnlock, true);
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("pointerover", handlePointerOver);
       document.removeEventListener("pointerout", handlePointerOut);

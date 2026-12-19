@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { playStartupSound, unlockAudio } from "@/lib/sounds";
 
 export interface BarPreloaderProps {
   backgroundColor?: string;
@@ -99,6 +100,7 @@ export default function BarPreloaderDOT({
 
   useEffect(() => {
     if (isDone) return;
+    unlockAudio();
     const startTime = performance.now();
     const totalMs = duration * 1000;
     let rafId: number;
@@ -128,6 +130,7 @@ export default function BarPreloaderDOT({
         rafId = requestAnimationFrame(tick);
       } else {
         setIsComplete(true);
+        playStartupSound();
         holdTimeout = setTimeout(() => {
           setIsExiting(true);
           onComplete?.();
