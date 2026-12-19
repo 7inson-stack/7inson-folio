@@ -226,6 +226,14 @@ function TechCell({
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-2 bottom-2.5 sm:bottom-3 lg:bottom-3.5 text-center font-sans text-[11px] sm:text-xs font-normal tracking-[-0.01em] leading-none transition-colors duration-300 ${
+              isActive ? "text-[#f6f6f6]/85" : "text-neutral-dark"
+            }`}
+          >
+            {item.name}
+          </span>
         </a>
       </div>
     </motion.div>
