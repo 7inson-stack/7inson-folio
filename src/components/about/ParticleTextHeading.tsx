@@ -684,7 +684,7 @@ export default function ParticleTextHeading({
       aria-label={text}
       className={`whitespace-nowrap flex items-baseline z-10 relative overflow-visible ${
         isDesktopHero
-          ? "w-full justify-end text-right font-sans text-[clamp(5.25rem,min(8.6vw,15svh),11.5rem)] md:max-lg:text-[clamp(2.85rem,5.4vw,4.15rem)] max-md:text-[clamp(1.65rem,7vw,2.35rem)] font-normal tracking-[0.02em] [word-spacing:0.12em] leading-[0.88] text-[#080808]"
+          ? "w-full justify-end text-right font-sans text-[clamp(5.25rem,min(8.6vw,15svh),11.5rem)] md:max-lg:text-[clamp(2.85rem,5.4vw,4.15rem)] max-md:text-[clamp(2.05rem,9.2vw,2.85rem)] font-normal tracking-[0.02em] max-md:tracking-[0em] [word-spacing:0.12em] max-md:[word-spacing:0.06em] leading-[0.88] text-[#080808]"
           : "font-akzidenz font-black w-full uppercase leading-[0.9] [word-spacing:0.22em] text-[#000000] text-center max-md:text-right justify-center max-md:justify-end"
       }`}
     >

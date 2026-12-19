@@ -4,20 +4,35 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
 import ParticleTextHeading from "./ParticleTextHeading";
 import { usePreloaderRevealed } from "@/components/layout/SmoothScroll";
 
 export default function FormtectureAboutHero() {
   const [isHovered, setIsHovered] = useState(false);
   const [touchExplore, setTouchExplore] = useState(false);
+  const [touchSocial, setTouchSocial] = useState<string | null>(null);
   const exploreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const socialTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealed = usePreloaderRevealed();
 
   useEffect(() => {
     return () => {
       if (exploreTimerRef.current) clearTimeout(exploreTimerRef.current);
+      if (socialTimerRef.current) clearTimeout(socialTimerRef.current);
     };
   }, []);
+
+  const triggerTouchSocial = (label: string) => {
+    if (socialTimerRef.current) clearTimeout(socialTimerRef.current);
+    setTouchSocial(null);
+    requestAnimationFrame(() => {
+      setTouchSocial(label);
+      socialTimerRef.current = setTimeout(() => {
+        setTouchSocial((prev) => (prev === label ? null : prev));
+      }, 650);
+    });
+  };
 
   const triggerTouchExplore = () => {
     if (exploreTimerRef.current) clearTimeout(exploreTimerRef.current);
@@ -178,7 +193,7 @@ export default function FormtectureAboutHero() {
       {/* =========================================================
           MOBILE HERO LAYOUT (< md: UNCHANGED)
           ========================================================= */}
-      <div className="flex flex-col flex-1 justify-start gap-8 md:hidden">
+      <div className="flex flex-col flex-1 justify-start gap-0 md:hidden">
         {/* =========================================================
             1. MOBILE SWISS GRID HERO (matches approved reference Image 2)
             ========================================================= */}
@@ -187,7 +202,7 @@ export default function FormtectureAboutHero() {
             {/* LEFT COLUMN: Top Identity (Jinson Samuel.) + Divider + Bottom Intro (Hey. + CTA) */}
             <div className="flex h-full min-h-0 flex-col border-r border-[#0a0a0a]">
               {/* TOP IDENTITY AREA */}
-              <div className="flex flex-[42] min-h-0 flex-col items-end justify-end pr-2.5 pl-3 pt-[110px] pb-4">
+              <div className="flex flex-[42] min-h-0 flex-col items-end justify-end px-2 pt-[110px] pb-4">
                 <ParticleTextHeading
                   text="Jinson Samuel"
                   variant="desktop-hero"
@@ -247,67 +262,76 @@ export default function FormtectureAboutHero() {
         </div>
 
         {/* =========================================================
-            2. UNTOUCHED PORTRAIT & SOCIAL ICONS SECTION (Image 3)
+            2. MOBILE SPLIT SOCIALS + PORTRAIT SECTION (matches Reference Image 1)
             ========================================================= */}
-        <div className="order-2 relative z-10 flex w-full flex-col items-start justify-between gap-8 pt-2">
-        <div className="flex flex-col items-end justify-end self-end shrink-0 w-full md:w-auto gap-3 sm:gap-4 md:gap-3">
-          {/* Role label: right-aligned above portrait on mobile & tablet */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col items-end justify-center text-right w-full"
-          >
-            <span
-              className="ml-[3px] font-sans font-bold text-[clamp(0.95rem,4.3vw,1.125rem)] md:text-type-body-1 md:max-lg:text-[0.85rem] uppercase tracking-tight text-[#080808] whitespace-nowrap leading-[1.1] select-none"
-            >
-              FULL STACK DEVELOPER
-            </span>
-          </motion.div>
-
-          {/* Mobile: Vertical Social Icons on left + Portrait on right. Desktop/Tablet: Portrait only */}
-          <div className="flex flex-row items-stretch md:items-end justify-between w-full md:w-auto gap-2.5">
-            {/* Mobile-only Vertical Social Navigation (Staggered Entrance + Touch Parity) */}
+        <div className="order-2 relative z-10 flex w-[calc(100%+2rem)] -mx-4 flex-col">
+          {/* 2-Column Grid with vertical center divider and bottom horizontal divider */}
+          <div className="grid w-full grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] border-b border-[#0a0a0a]">
+            {/* LEFT COLUMN: All 5 Real Social Link Rows (no black background) */}
             <motion.nav
               aria-label="Mobile quick social links"
               initial="hidden"
               animate="visible"
               variants={{
                 hidden: {},
-                visible: { transition: { staggerChildren: 0.06, delayChildren: 0.35 } },
+                visible: { transition: { staggerChildren: 0.06, delayChildren: 0.3 } },
               }}
-              className="flex md:hidden flex-col items-center justify-between py-2 w-[16%] min-w-[44px] sm:w-[14%] shrink-0"
+              className="flex min-w-0 flex-col justify-center border-r border-[#0a0a0a] bg-transparent px-3.5 py-6 sm:px-5"
             >
               {[
                 {
-                  href: "/resume.pdf",
                   label: "Resume",
+                  href: "/resume.pdf",
                   external: true,
-                  src: "/images/icons/resume.png",
+                  icon: (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px] shrink-0" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="8" y1="13" x2="16" y2="13" />
+                      <line x1="8" y1="17" x2="13" y2="17" />
+                    </svg>
+                  ),
                 },
                 {
-                  href: "https://instagram.com/7inu.5amuel",
-                  label: "Instagram",
-                  external: true,
-                  src: "/images/icons/instagram.png",
-                },
-                {
-                  href: "https://www.linkedin.com/in/jinsonsamuel",
                   label: "LinkedIn",
+                  href: "https://www.linkedin.com/in/jinsonsamuel",
                   external: true,
-                  src: "/images/icons/linkedin.png",
+                  icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="size-[18px] shrink-0" aria-hidden="true">
+                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    </svg>
+                  ),
                 },
                 {
-                  href: "https://github.com/7inson-stack",
                   label: "GitHub",
+                  href: "https://github.com/7inson-stack",
                   external: true,
-                  src: "/images/icons/github.png",
+                  icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="size-[18px] shrink-0" aria-hidden="true">
+                      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                    </svg>
+                  ),
                 },
                 {
-                  href: "mailto:7inson.5amuel@proton.me",
+                  label: "Instagram",
+                  href: "https://instagram.com/7inu.5amuel",
+                  external: true,
+                  icon: (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="size-[18px] shrink-0" aria-hidden="true">
+                      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z" />
+                    </svg>
+                  ),
+                },
+                {
                   label: "Email",
+                  href: "mailto:7inson.5amuel@proton.me",
                   external: false,
-                  src: "/images/icons/email.png",
+                  icon: (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-[18px] shrink-0" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  ),
                 },
               ].map((item) => (
                 <motion.a
@@ -316,6 +340,7 @@ export default function FormtectureAboutHero() {
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
                   aria-label={item.label}
+                  onTouchStart={() => triggerTouchSocial(item.label)}
                   variants={{
                     hidden: { opacity: 0, y: 12 },
                     visible: {
@@ -324,70 +349,116 @@ export default function FormtectureAboutHero() {
                       transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] },
                     },
                   }}
-                  whileTap={{ scale: 0.9 }}
-                  className="p-1 transition-transform duration-150"
+                  whileTap={{ scale: 0.985 }}
+                  style={
+                    {
+                      "--underline-height": "1.5px",
+                      "--transition-duration": "0.5s",
+                    } as React.CSSProperties
+                  }
+                  className={`group flex min-h-[44px] w-full items-center justify-between gap-2.5 py-2 transition-colors duration-300 select-none cursor-pointer ${
+                    touchSocial === item.label ? "text-[#000000]" : "text-[#0a0a0a] hover:text-[#000000] focus-visible:text-[#000000]"
+                  }`}
                 >
-                  <Image
-                    src={item.src}
-                    alt={item.label}
-                    width={28}
-                    height={28}
-                    className="size-7 object-contain select-none"
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                        touchSocial === item.label ? "scale-110" : ""
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span
+                      className={`btn-link-line relative inline-block w-fit font-sans text-[clamp(0.95rem,4.3vw,1.15rem)] font-medium tracking-[-0.01em] whitespace-nowrap after:absolute after:left-0 after:bottom-[-2%] after:h-[var(--underline-height)] after:w-full after:bg-current after:content-[''] after:transition-transform after:duration-[var(--transition-duration)] after:ease-[cubic-bezier(0.62,0.05,0.01,0.99)] motion-reduce:after:transition-none motion-safe:group-hover:after:origin-left motion-safe:group-hover:after:scale-x-100 motion-safe:group-focus-visible:after:origin-left motion-safe:group-focus-visible:after:scale-x-100 ${
+                        touchSocial === item.label
+                          ? "motion-safe:after:origin-left motion-safe:after:scale-x-100"
+                          : "after:origin-right after:scale-x-0"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </div>
+                  <ArrowRight
+                    className={`size-4 shrink-0 transition-transform duration-[var(--transition-duration)] motion-safe:group-hover:-rotate-45 motion-safe:group-focus-visible:-rotate-45 motion-reduce:rotate-0 motion-reduce:transition-none ${
+                      touchSocial === item.label ? "motion-safe:-rotate-45" : ""
+                    }`}
+                    aria-hidden="true"
                   />
                 </motion.a>
               ))}
             </motion.nav>
 
-            <div
-              data-sound="click"
-              onMouseEnter={() => setIsHovered(true)}
-              onMouseLeave={() => setIsHovered(false)}
-              onTouchStart={() => setIsHovered(true)}
-              onTouchEnd={() => setIsHovered(false)}
-              onTouchCancel={() => setIsHovered(false)}
-              className="relative flex-1 sm:max-md:max-w-[320px] sm:max-md:ml-auto md:flex-none w-full md:w-[clamp(240px,34vw,320px)] aspect-[434/772] max-h-[380px] md:max-h-[460px] overflow-hidden bg-neutral-900 shadow-2xl cursor-pointer shrink-0"
-            >
-            <motion.div
-              initial={{
-                clipPath: "inset(100% 0% 0% 0%)",
-                y: 20,
-              }}
-              animate={
-                revealed
-                  ? {
-                      clipPath: "inset(0% 0% 0% 0%)",
-                      y: 0,
-                    }
-                  : {
-                      clipPath: "inset(100% 0% 0% 0%)",
-                      y: 20,
-                    }
-              }
-              transition={{
-                duration: 0.95,
-                delay: 0.15,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="relative size-full overflow-hidden"
-            >
-              <Image
-                src="/images/PROFILE_2.jpeg"
-                alt="Jinson Samuel - Creative Developer"
-                fill
-                priority
-                sizes="(min-width: 1280px) 520px, (min-width: 1024px) 460px, (min-width: 768px) 420px, 300px"
-                className={`object-cover object-center select-none pointer-events-none transition-transform duration-700 ease-out ${
-                  isHovered ? "scale-[1.06]" : "scale-100"
-                }`}
-              />
-            </motion.div>
-            {/* Subtle soft lighting vignette */}
-            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-60" />
+            {/* RIGHT COLUMN: Role Label + Portrait */}
+            <div className="flex min-w-0 flex-col justify-between bg-transparent">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="flex w-full items-center justify-end border-b border-[#0a0a0a] px-2.5 pt-2.5 pb-2 text-right"
+              >
+                <span className="font-sans font-bold text-[clamp(0.65rem,3.05vw,0.85rem)] uppercase tracking-tight text-[#080808] whitespace-nowrap leading-[1.1] select-none">
+                  FULL STACK DEVELOPER
+                </span>
+              </motion.div>
+
+              <div
+                data-sound="click"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+                onTouchStart={() => setIsHovered(true)}
+                onTouchEnd={() => setIsHovered(false)}
+                onTouchCancel={() => setIsHovered(false)}
+                className="relative flex-1 w-full min-h-[260px] aspect-[434/540] overflow-hidden bg-neutral-900 cursor-pointer"
+              >
+                <motion.div
+                  initial={{
+                    clipPath: "inset(100% 0% 0% 0%)",
+                    y: 20,
+                  }}
+                  animate={
+                    revealed
+                      ? {
+                          clipPath: "inset(0% 0% 0% 0%)",
+                          y: 0,
+                        }
+                      : {
+                          clipPath: "inset(100% 0% 0% 0%)",
+                          y: 20,
+                        }
+                  }
+                  transition={{
+                    duration: 0.95,
+                    delay: 0.15,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="relative size-full overflow-hidden"
+                >
+                  <Image
+                    src="/images/PROFILE_2.jpeg"
+                    alt="Jinson Samuel - Creative Developer"
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 420px, 50vw"
+                    className={`object-cover object-center grayscale select-none pointer-events-none transition-transform duration-700 ease-out ${
+                      isHovered ? "scale-[1.06]" : "scale-100"
+                    }`}
+                  />
+                </motion.div>
+                {/* Subtle soft lighting vignette */}
+                <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent opacity-60" />
+              </div>
+            </div>
           </div>
+
+          {/* Mobile Footer Identity Strip */}
+          <div className="flex w-full flex-nowrap items-center justify-center gap-2 px-3 py-3.5 text-[clamp(0.62rem,2.7vw,0.78rem)] font-mono font-normal leading-[1.4] tracking-[0.04em] text-[#555555] whitespace-nowrap">
+            <span className="font-bold uppercase text-[#080808]">JINSON SAMUEL</span>
+            <span className="inline-block size-[0.55em] rounded-full bg-accent shrink-0" aria-hidden="true" />
+            <span>© 2026 All rights reserved</span>
+            <span className="inline-block size-[0.55em] rounded-full bg-accent shrink-0" aria-hidden="true" />
+            <span>Indore, India</span>
           </div>
         </div>
-
-      </div>
       </div>
     </section>
   );
