@@ -63,7 +63,7 @@ export default function ParticleTextHeading({
     const heading = headingRef.current;
     const span = spanRef.current;
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
+    const context = canvas?.getContext("2d", { alpha: true });
     if (!heading || !span || !canvas || !context) return;
 
     let disposed = false;
@@ -388,6 +388,7 @@ export default function ParticleTextHeading({
       particles = nextParticles;
       if (nextParticles.length > 0) {
         setParticlesReady(true);
+        wakeLoop();
       }
     };
 
@@ -438,19 +439,12 @@ export default function ParticleTextHeading({
         ? new IntersectionObserver(
             (entries) => {
               visible = entries[0]?.isIntersecting ?? true;
+              if (visible) wakeLoop();
             },
             { rootMargin: "100px" }
           )
         : undefined;
     intersectionObserver?.observe(span);
-
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (!disposed) buildParticles();
-      });
-    } else {
-      buildParticles();
-    }
 
     let vectorBlend = variant === "desktop-hero" ? 1 : 0;
     let smoothPointerX = -1e4;
@@ -458,7 +452,7 @@ export default function ParticleTextHeading({
     let pointerActiveSmooth = false;
 
     const wakeLoop = () => {
-      if (!disposed && !animationFrame && visible && !document.hidden) {
+      if (!disposed && !animationFrame && visible && !document.hidden && particles.length > 0) {
         lastTime = 0;
         animationFrame = requestAnimationFrame(render);
       }
@@ -653,7 +647,15 @@ export default function ParticleTextHeading({
     window.addEventListener("touchmove", onWakeTouchMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityWake);
 
-    animationFrame = requestAnimationFrame(render);
+    // Build particles once fonts are ready (and synchronously if Font Loading API is unavailable).
+    // buildParticles() calls wakeLoop() so the canvas always paints immediately after refresh/resize.
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!disposed) buildParticles();
+      });
+    } else {
+      buildParticles();
+    }
 
     return () => {
       disposed = true;

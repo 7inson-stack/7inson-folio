@@ -85,9 +85,8 @@ export default function CursorDotTrail({
     if (reducedMq.matches) return;
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!finePointer) return;
     isMouseModeRef.current = finePointer;
-    cursorAlphaRef.current = 1;
+    cursorAlphaRef.current = finePointer ? 1 : 0;
 
     setMounted(true);
   }, []);
