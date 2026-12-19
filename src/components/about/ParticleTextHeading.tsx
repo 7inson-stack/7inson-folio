@@ -57,6 +57,7 @@ export default function ParticleTextHeading({
   const spanRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particleRadiusRef = useRef<number>(1.55);
+  const particlesReadyRef = useRef(false);
   const [particlesReady, setParticlesReady] = useState(false);
 
   useEffect(() => {
@@ -77,6 +78,20 @@ export default function ParticleTextHeading({
     let height = 0;
     let particles: Particle[] = [];
     let vectorCanvas: HTMLCanvasElement | null = null;
+    let cachedRect: DOMRect | null = null;
+    let rectDirty = true;
+
+    const invalidateRect = () => {
+      rectDirty = true;
+    };
+
+    const getCanvasRect = () => {
+      if (rectDirty || !cachedRect) {
+        cachedRect = canvas.getBoundingClientRect();
+        rectDirty = false;
+      }
+      return cachedRect;
+    };
 
     const reduceMotion =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -386,16 +401,14 @@ export default function ParticleTextHeading({
       }
 
       particles = nextParticles;
+      rectDirty = true;
       if (nextParticles.length > 0) {
-        setParticlesReady(true);
+        if (!particlesReadyRef.current) {
+          particlesReadyRef.current = true;
+          setParticlesReady(true);
+        }
         wakeLoop();
       }
-    };
-
-    const onWindowPointerMove = (event: PointerEvent) => {
-      hasPointer = true;
-      lastClientX = event.clientX;
-      lastClientY = event.clientY;
     };
 
     const onPointerLeave = () => {
@@ -403,21 +416,6 @@ export default function ParticleTextHeading({
       lastClientX = -1e4;
       lastClientY = -1e4;
     };
-
-    const onWindowTouchMove = (event: TouchEvent) => {
-      const t = event.touches[0];
-      if (!t) return;
-      hasPointer = true;
-      lastClientX = t.clientX;
-      lastClientY = t.clientY;
-    };
-
-    window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
-    window.addEventListener("touchstart", onWindowTouchMove, { passive: true });
-    window.addEventListener("touchmove", onWindowTouchMove, { passive: true });
-    window.addEventListener("touchend", onPointerLeave, { passive: true });
-    window.addEventListener("touchcancel", onPointerLeave, { passive: true });
-    document.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
     let resizeRaf = 0;
     const scheduleBuildParticles = () => {
@@ -466,13 +464,12 @@ export default function ParticleTextHeading({
       const delta = lastTime ? Math.min(2, (time - lastTime) / 16.67) : 1;
       lastTime = time;
 
-      // Recompute pointer coordinates against live getBoundingClientRect() every frame
-      // so scrolling, resizing, or transforms never desynchronize the cursor.
+      // Use cached getBoundingClientRect() (invalidated on scroll/resize) so we never force layout per frame
       let rawPointerX = -1e4;
       let rawPointerY = -1e4;
       let pointerInRange = false;
       if (hasPointer) {
-        const rect = canvas.getBoundingClientRect();
+        const rect = getCanvasRect();
         const scaleToCanvasX = rect.width > 0 ? width / rect.width : 1;
         const scaleToCanvasY = rect.height > 0 ? height / rect.height : 1;
         const x = (lastClientX - rect.left) * scaleToCanvasX;
@@ -542,8 +539,10 @@ export default function ParticleTextHeading({
           targetY += (dy / distance) * force;
         }
 
-        targetX += Math.sin(time * 0.0012 + particle.phase) * wobble;
-        targetY += Math.cos(time * 0.001 + particle.phase) * wobble;
+        if (wobble !== 0) {
+          targetX += Math.sin(time * 0.0012 + particle.phase) * wobble;
+          targetY += Math.cos(time * 0.001 + particle.phase) * wobble;
+        }
 
         const ease = isRepelled ? repelEase : returnEase;
         const damping = isRepelled ? repelDamping : returnDamping;
@@ -625,14 +624,24 @@ export default function ParticleTextHeading({
     };
 
     const onWakePointerMove = (e: PointerEvent) => {
+      if (!visible || !width || !height) return;
+      if (e.target instanceof Element && e.target.closest('[data-open="true"]')) {
+        onPointerLeave();
+        return;
+      }
       lastClientX = e.clientX;
       lastClientY = e.clientY;
       hasPointer = true;
       wakeLoop();
     };
     const onWakeTouchMove = (e: TouchEvent) => {
+      if (!visible || !width || !height) return;
       const t = e.touches[0];
       if (!t) return;
+      if (e.target instanceof Element && e.target.closest('[data-open="true"]')) {
+        onPointerLeave();
+        return;
+      }
       lastClientX = t.clientX;
       lastClientY = t.clientY;
       hasPointer = true;
@@ -645,6 +654,11 @@ export default function ParticleTextHeading({
     window.addEventListener("pointermove", onWakePointerMove, { passive: true });
     window.addEventListener("touchstart", onWakeTouchMove, { passive: true });
     window.addEventListener("touchmove", onWakeTouchMove, { passive: true });
+    window.addEventListener("touchend", onPointerLeave, { passive: true });
+    window.addEventListener("touchcancel", onPointerLeave, { passive: true });
+    window.addEventListener("scroll", invalidateRect, { passive: true });
+    window.addEventListener("resize", invalidateRect, { passive: true });
+    document.addEventListener("pointerleave", onPointerLeave, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityWake);
 
     // Build particles once fonts are ready (and synchronously if Font Loading API is unavailable).
@@ -663,14 +677,13 @@ export default function ParticleTextHeading({
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
-      window.removeEventListener("pointermove", onWindowPointerMove);
-      window.removeEventListener("touchstart", onWindowTouchMove);
-      window.removeEventListener("touchmove", onWindowTouchMove);
       window.removeEventListener("pointermove", onWakePointerMove);
       window.removeEventListener("touchstart", onWakeTouchMove);
       window.removeEventListener("touchmove", onWakeTouchMove);
       window.removeEventListener("touchend", onPointerLeave);
       window.removeEventListener("touchcancel", onPointerLeave);
+      window.removeEventListener("scroll", invalidateRect);
+      window.removeEventListener("resize", invalidateRect);
       document.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityWake);
     };

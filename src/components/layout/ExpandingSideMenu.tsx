@@ -704,16 +704,14 @@ export default function ExpandingSideMenu() {
                         : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                     return (
-                      <div key={item.href} style={isMobile ? undefined : { perspective: 300 }}>
+                      <div key={item.href}>
                         <motion.div
                           initial={
                             prefersReduced
                               ? { opacity: 1 }
-                              : isMobile
-                              ? { opacity: 0, y: 18 }
-                              : { opacity: 0, rotateX: 28, y: 26, x: -8 }
+                              : { opacity: 0, y: isMobile ? 16 : 22 }
                           }
-                          animate={{ opacity: 1, rotateX: 0, y: 0, x: 0 }}
+                          animate={{ opacity: 1, y: 0 }}
                           exit={
                             prefersReduced
                               ? { opacity: 0 }
@@ -723,13 +721,12 @@ export default function ExpandingSideMenu() {
                             prefersReduced
                               ? { duration: 0.01 }
                               : {
-                                  duration: isMobile ? 0.3 : 0.4,
-                                  delay: 0.1 + idx * 0.04,
+                                  duration: isMobile ? 0.28 : 0.34,
+                                  delay: 0.08 + idx * 0.035,
                                   ease: openEase,
                                 }
                           }
                           className="transform-gpu"
-                          style={{ transformOrigin: "bottom" }}
                         >
                           <Link
                             href={item.href}
