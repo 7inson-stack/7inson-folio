@@ -863,9 +863,39 @@
 
     const clock = new THREE.Clock();
 
+    let isPageActive = !document.hidden;
+    let isFrameVisible = true;
+    let animRaf = 0;
+
+    function updateLoopState() {
+      if (isPageActive && isFrameVisible) {
+        if (!animRaf) {
+          clock.getDelta();
+          animRaf = requestAnimationFrame(animate);
+        }
+      } else if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = 0;
+      }
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      isPageActive = !document.hidden;
+      updateLoopState();
+    });
+
+    window.addEventListener("message", function (e) {
+      if (e.data && e.data.type === "globe-visibility") {
+        isFrameVisible = Boolean(e.data.visible);
+        updateLoopState();
+      }
+    });
+
     /** Main render loop: morph animation, drag, camera, fog */
     function animate() {
-      requestAnimationFrame(animate);
+      animRaf = 0;
+      if (!isPageActive || !isFrameVisible) return;
+      animRaf = requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.033);
 
       const stiffness = 8.5;

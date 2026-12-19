@@ -277,11 +277,12 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
     gl.uniform1f(uWaveFreq, 3.0);
 
     const sizeRef = {
-      w: Math.max(1, Math.floor((canvas.clientWidth || 82) * dpr)),
-      h: Math.max(1, Math.floor((canvas.clientHeight || 52) * dpr)),
+      w: Math.max(1, Math.floor(82 * dpr)),
+      h: Math.max(1, Math.floor(52 * dpr)),
     };
 
     const syncSize = () => {
+      if (pausedRef.current) return;
       const cw = canvas.clientWidth;
       const ch = canvas.clientHeight;
       if (cw <= 0 || ch <= 0) return;
@@ -496,9 +497,9 @@ export default function ExpandingSideMenu() {
     Math.max(closedHeight, viewport.h - 24)
   );
 
-  // Pause WebGL2 shader and trigger eyes once settled open
-  const shaderPaused = prefersReduced || (isOpen && !isTransitioning);
-  const triggerEyesPaused = prefersReduced || (isOpen && !isTransitioning);
+  // Pause WebGL2 shader and trigger eyes immediately while open so morph never reallocates GPU buffers
+  const shaderPaused = prefersReduced || isOpen;
+  const triggerEyesPaused = prefersReduced || isOpen;
 
   return (
     <div
@@ -586,7 +587,7 @@ export default function ExpandingSideMenu() {
           aria-controls="global-expanding-side-nav"
           aria-label="Open menu"
           tabIndex={isOpen ? -1 : 0}
-          className={`absolute inset-0 z-10 flex items-center justify-center p-[2.5px] rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`absolute top-0 right-0 z-10 flex h-[52px] w-[82px] items-center justify-center p-[2.5px] rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             isOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >

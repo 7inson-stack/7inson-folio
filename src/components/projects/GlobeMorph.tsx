@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 const GLOBE_URL = "/globe-morph.html";
 
@@ -56,9 +56,39 @@ function buildGlobeUrl(p: typeof DEFAULTS & GlobeMorphProps): string {
 export default function GlobeMorph(props: GlobeMorphProps) {
   const p = { ...DEFAULTS, ...props };
   const src = buildGlobeUrl(p);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const isVisibleRef = useRef<boolean>(false);
+
+  const postVisibility = (visible: boolean) => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: "globe-visibility", visible },
+        "*"
+      );
+    } catch {
+      // Ignore cross-origin / unloaded iframe errors
+    }
+  };
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+        postVisibility(entry.isIntersecting);
+      },
+      { rootMargin: "200px 0px", threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [src]);
 
   return (
     <div
+      ref={wrapperRef}
       className={props.className}
       style={{
         width: "100%",
@@ -71,9 +101,12 @@ export default function GlobeMorph(props: GlobeMorphProps) {
       }}
     >
       <iframe
+        ref={iframeRef}
         key={src}
         src={src}
         title="Globe Morph"
+        loading="lazy"
+        onLoad={() => postVisibility(isVisibleRef.current)}
         style={{
           position: "absolute",
           top: 0,
