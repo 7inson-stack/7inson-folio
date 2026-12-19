@@ -286,14 +286,14 @@ export default function LeonardoBerselliPage() {
                 initial="initial"
                 animate="visible"
               >
-                {/* Blurred Backdrop Image */}
+                {/* Pre-blurred Backdrop Image (eliminates expensive live CSS filter: blur(12px)) */}
                 <Image
-                  src="/projects/leonardo-berselli-portfolio/leonardo-berselli-portfolio.webp"
+                  src="/projects/leonardo-berselli-portfolio/leonardo-berselli-blur.webp"
                   alt="Leonardo Berselli's Portfolio Hero Image"
                   fill
                   priority
                   sizes="100vw"
-                  className="pointer-events-none scale-105 object-cover blur-md brightness-60 transform-gpu select-none"
+                  className="pointer-events-none scale-105 object-cover select-none"
                 />
                 <div className="bg-background/25 pointer-events-none absolute inset-0 select-none" />
 
