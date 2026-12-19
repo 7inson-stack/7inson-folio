@@ -183,13 +183,28 @@ const METAL_COLORS = [
   [8 / 255, 8 / 255, 8 / 255, 1],
 ];
 
+const METAL_COLORS_FLAT = new Float32Array(METAL_COLORS.flat());
+
 function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const resumeRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (!paused) {
+      resumeRef.current?.();
+    }
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "low-power" });
+    const gl = canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: true,
+      powerPreference: "low-power",
+    });
     if (!gl) return;
 
     const compile = (type: number, src: string) => {
@@ -217,7 +232,11 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW
+    );
 
     const posLoc = gl.getAttribLocation(prog, "a_position");
     const uRes = gl.getUniformLocation(prog, "u_resolution");
@@ -236,70 +255,102 @@ function LiquidMetalRimCanvas({ paused }: { paused: boolean }) {
     const uTurbIter = gl.getUniformLocation(prog, "u_turbIter");
     const uWaveFreq = gl.getUniformLocation(prog, "u_waveFreq");
 
+    const isMobileViewport = window.innerWidth < 768;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1 : 1.5);
+
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1f(uDpr, dpr);
+    gl.uniform4fv(uColors, METAL_COLORS_FLAT);
+    gl.uniform1i(uColorsLen, METAL_COLORS.length);
+    gl.uniform1f(uContrast, 1.2);
+    gl.uniform1f(uSat, 0.5);
+    gl.uniform1f(uExp, 1.05);
+    gl.uniform1f(uScale, 0.35);
+    gl.uniform1f(uSeed, 214);
+    gl.uniform1f(uSpeed, 0.35);
+    gl.uniform1f(uTurbAmp, 0.6);
+    gl.uniform1f(uTurbFreq, 0.5);
+    gl.uniform1f(uTurbIter, isMobileViewport ? 4 : 7);
+    gl.uniform1f(uWaveFreq, 3.0);
+
+    const sizeRef = {
+      w: Math.max(1, Math.floor((canvas.clientWidth || 82) * dpr)),
+      h: Math.max(1, Math.floor((canvas.clientHeight || 52) * dpr)),
+    };
+
+    const syncSize = () => {
+      const cw = canvas.clientWidth;
+      const ch = canvas.clientHeight;
+      if (cw <= 0 || ch <= 0) return;
+      const w = Math.max(1, Math.floor(cw * dpr));
+      const h = Math.max(1, Math.floor(ch * dpr));
+      if (w !== sizeRef.w || h !== sizeRef.h) {
+        sizeRef.w = w;
+        sizeRef.h = h;
+      }
+    };
+
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncSize)
+        : null;
+    ro?.observe(canvas);
+
     let rafId = 0;
     const start = performance.now();
     let lastDraw = 0;
-    const isMobileViewport = window.innerWidth < 768;
 
     const render = (now: number) => {
-      if (!paused && !document.hidden) {
-        if (isMobileViewport && now - lastDraw < 32) {
-          rafId = requestAnimationFrame(render);
-          return;
-        }
-        lastDraw = now;
-        const dpr = Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1 : 1.5);
-        const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-        const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
-        gl.viewport(0, 0, w, h);
-        gl.useProgram(prog);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+      rafId = 0;
+      if (pausedRef.current || document.hidden) return;
 
-        gl.uniform2f(uRes, w, h);
-        gl.uniform1f(uTime, (now - start) * 0.001);
-        gl.uniform1f(uDpr, dpr);
-        gl.uniform4fv(uColors, new Float32Array(METAL_COLORS.flat()));
-        gl.uniform1i(uColorsLen, METAL_COLORS.length);
-        gl.uniform1f(uContrast, 1.2);
-        gl.uniform1f(uSat, 0.5);
-        gl.uniform1f(uExp, 1.05);
-        gl.uniform1f(uScale, 0.35);
-        gl.uniform1f(uSeed, 214);
-        gl.uniform1f(uSpeed, 0.35);
-        gl.uniform1f(uTurbAmp, 0.6);
-        gl.uniform1f(uTurbFreq, 0.5);
-        gl.uniform1f(uTurbIter, isMobileViewport ? 4 : 7);
-        gl.uniform1f(uWaveFreq, 3.0);
+      if (isMobileViewport && now - lastDraw < 33) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
 
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const { w, h } = sizeRef;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(uRes, w, h);
+      gl.uniform1f(uTime, (now - start) * 0.001);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    const startLoop = () => {
+      if (rafId === 0 && !pausedRef.current && !document.hidden) {
         rafId = requestAnimationFrame(render);
       }
     };
 
+    resumeRef.current = startLoop;
+
     const onVis = () => {
-      if (!document.hidden && !paused) {
-        cancelAnimationFrame(rafId);
-        rafId = requestAnimationFrame(render);
-      }
+      if (!document.hidden) startLoop();
     };
     document.addEventListener("visibilitychange", onVis);
 
-    rafId = requestAnimationFrame(render);
+    startLoop();
     return () => {
+      resumeRef.current = null;
+      ro?.disconnect();
       document.removeEventListener("visibilitychange", onVis);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [paused]);
+  }, []);
 
   return (
     <canvas
@@ -360,8 +411,10 @@ const FOOTER_LINKS = [
 
 export default function ExpandingSideMenu() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [isTriggerHovered, setIsTriggerHovered] = useState(false);
   const [navHeight, setNavHeight] = useState(410);
+  const [viewport, setViewport] = useState({ w: 1280, h: 800 });
   const pathname = usePathname();
   const prefersReduced = useReducedMotion() ?? false;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -375,9 +428,28 @@ export default function ExpandingSideMenu() {
     };
   }, []);
 
+  // Close menu cleanly on route navigation
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  // Track exact viewport dimensions so Framer Motion interpolates pure pixel numbers (fixes Chrome 100% zoom)
+  useEffect(() => {
+    const syncViewport = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport, { passive: true });
+    window.addEventListener("orientationchange", syncViewport, { passive: true });
+    return () => {
+      window.removeEventListener("resize", syncViewport);
+      window.removeEventListener("orientationchange", syncViewport);
+    };
+  }, []);
+
   useEffect(() => {
     const el = navRef.current;
-    if (!el) return;
+    if (!el || !isOpen) return;
     const measure = () => {
       const h = Math.ceil(el.scrollHeight);
       if (h > 0) setNavHeight((prev) => (prev === h ? prev : h));
@@ -387,7 +459,7 @@ export default function ExpandingSideMenu() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [isOpen]);
+  }, [isOpen, viewport.w]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -410,14 +482,23 @@ export default function ExpandingSideMenu() {
     };
   }, [isOpen]);
 
-  const openEase = [0.22, 1, 0.36, 1] as const; // silky deceleration on enter
-  const closeEase = [0.4, 0, 0.2, 1] as const; // crisp, subtle exit
+  const openEase = [0.22, 1, 0.36, 1] as const;
+  const closeEase = [0.4, 0, 0.2, 1] as const;
   const footerEase = [0.16, 1, 0.3, 1] as const;
 
+  const isMobile = viewport.w < 768;
   const closedWidth = 82;
   const closedHeight = 52;
   const closedRadius = 26;
-  const expandedHeight = Math.max(closedHeight, navHeight);
+  const expandedWidth = Math.max(closedWidth, Math.min(440, viewport.w - 24));
+  const expandedHeight = Math.min(
+    Math.max(closedHeight, navHeight),
+    Math.max(closedHeight, viewport.h - 24)
+  );
+
+  // Pause WebGL2 shader and trigger eyes once settled open
+  const shaderPaused = prefersReduced || (isOpen && !isTransitioning);
+  const triggerEyesPaused = prefersReduced || (isOpen && !isTransitioning);
 
   return (
     <div
@@ -427,10 +508,12 @@ export default function ExpandingSideMenu() {
       <motion.div
         ref={panelRef}
         initial={false}
+        onAnimationStart={() => setIsTransitioning(true)}
+        onAnimationComplete={() => setIsTransitioning(false)}
         animate={
           isOpen
             ? {
-                width: "min(440px, calc(100vw - 24px))",
+                width: expandedWidth,
                 height: expandedHeight,
                 borderRadius: 32,
                 backgroundColor: "#000000",
@@ -449,17 +532,19 @@ export default function ExpandingSideMenu() {
             ? { duration: 0.01 }
             : isOpen
             ? {
-                duration: 0.42,
+                duration: isMobile ? 0.32 : 0.38,
                 ease: openEase,
               }
             : {
-                duration: 0.32,
-                delay: 0.02,
+                duration: isMobile ? 0.24 : 0.28,
+                delay: 0.05,
                 ease: closeEase,
               }
         }
         className="pointer-events-auto relative overflow-hidden border border-solid"
         style={{
+          contain: "layout style paint",
+          willChange: isTransitioning ? "width, height, border-radius" : "auto",
           boxShadow: isOpen
             ? "0 20px 50px rgba(0, 0, 0, 0.5)"
             : isTriggerHovered
@@ -480,22 +565,33 @@ export default function ExpandingSideMenu() {
             setIsTriggerHovered(false);
             requestAnimationFrame(() => {
               setIsTriggerHovered(true);
-              triggerTimerRef.current = setTimeout(() => setIsTriggerHovered(false), 650);
+              triggerTimerRef.current = setTimeout(() => setIsTriggerHovered(false), 500);
             });
           }}
-          whileHover={prefersReduced ? undefined : { scale: 1.025 }}
-          whileTap={prefersReduced ? undefined : { scale: 0.965 }}
-          transition={{ type: "spring", stiffness: 420, damping: 26 }}
+          initial={false}
+          animate={{ opacity: isOpen ? 0 : 1 }}
+          whileHover={prefersReduced || isOpen ? undefined : { scale: 1.025 }}
+          whileTap={prefersReduced || isOpen ? undefined : { scale: 0.965 }}
+          transition={
+            prefersReduced
+              ? { duration: 0.01 }
+              : {
+                  opacity: isOpen
+                    ? { duration: 0.16, ease: closeEase }
+                    : { duration: 0.18, delay: 0.06, ease: openEase },
+                  scale: { type: "spring", stiffness: 420, damping: 26 },
+                }
+          }
           aria-expanded={isOpen}
           aria-controls="global-expanding-side-nav"
           aria-label="Open menu"
           tabIndex={isOpen ? -1 : 0}
-          className={`absolute inset-0 z-10 flex items-center justify-center p-[2.5px] rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent transition-opacity duration-200 ${
-            isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+          className={`absolute inset-0 z-10 flex items-center justify-center p-[2.5px] rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            isOpen ? "pointer-events-none" : "pointer-events-auto"
           }`}
         >
           {/* Liquid Metal Shader Rim */}
-          <LiquidMetalRimCanvas paused={prefersReduced || isOpen} />
+          <LiquidMetalRimCanvas paused={shaderPaused} />
 
           {/* Dark Graphite Button Face */}
           <div
@@ -515,11 +611,11 @@ export default function ExpandingSideMenu() {
               <motion.div
                 initial={false}
                 animate={
-                  isTriggerHovered && !prefersReduced
+                  isTriggerHovered && !prefersReduced && !isOpen
                     ? { x: "calc(100% + 200px)", opacity: [0, 1, 1, 0] }
                     : { x: "0%", opacity: 0 }
                 }
-                transition={{ duration: 0.65, ease: openEase }}
+                transition={{ duration: 0.6, ease: openEase }}
                 className="h-full w-[56px] shrink-0"
                 style={{
                   background:
@@ -530,7 +626,7 @@ export default function ExpandingSideMenu() {
             </div>
 
             {/* Interactive Live Eyes centered inside Metal Rim face */}
-            <InteractiveEyes scale={0.76} variant="white" />
+            <InteractiveEyes scale={0.76} variant="white" paused={triggerEyesPaused} />
           </div>
         </motion.button>
 
@@ -555,7 +651,7 @@ export default function ExpandingSideMenu() {
           transition={
             prefersReduced
               ? { duration: 0.01 }
-              : { duration: 0.35, delay: isOpen ? 0.16 : 0, ease: openEase }
+              : { duration: 0.24, delay: isOpen ? 0.1 : 0, ease: openEase }
           }
           className={`absolute top-[18px] right-[18px] z-20 flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white text-black cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             isOpen ? "pointer-events-auto" : "pointer-events-none"
@@ -574,7 +670,7 @@ export default function ExpandingSideMenu() {
           aria-label="Global side menu"
           className="flex max-h-[calc(100dvh-24px)] flex-col justify-between overflow-y-auto overscroll-contain px-7 pt-6 pb-8 sm:px-9 sm:pt-7 sm:pb-10"
           style={{
-            width: "min(440px, calc(100vw - 24px))",
+            width: expandedWidth,
             pointerEvents: isOpen ? "auto" : "none",
           }}
         >
@@ -583,8 +679,8 @@ export default function ExpandingSideMenu() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.15, ease: "easeIn" } }}
-                transition={{ duration: 0.2, delay: 0.14 }}
+                exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
+                transition={{ duration: 0.18, delay: 0.08 }}
                 className="flex flex-col"
               >
                 {/* Second Independent White-Eyes Component in top-left of expanded menu */}
@@ -592,10 +688,10 @@ export default function ExpandingSideMenu() {
                   initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.32, delay: 0.16, ease: footerEase }}
+                  transition={{ duration: 0.24, delay: 0.1, ease: footerEase }}
                   className="mb-10 sm:mb-12 flex items-center h-[44px]"
                 >
-                  <InteractiveEyes scale={0.95} variant="white" />
+                  <InteractiveEyes scale={0.95} variant="white" paused={!isOpen} />
                 </motion.div>
 
                 {/* Main Navigation Links — Say Hello Typography (active route highlighted in orange) */}
@@ -607,29 +703,32 @@ export default function ExpandingSideMenu() {
                         : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                     return (
-                      <div key={item.href} style={{ perspective: 300 }}>
+                      <div key={item.href} style={isMobile ? undefined : { perspective: 300 }}>
                         <motion.div
                           initial={
                             prefersReduced
                               ? { opacity: 1 }
-                              : { opacity: 0, rotateX: 35, y: 34, x: -10 }
+                              : isMobile
+                              ? { opacity: 0, y: 18 }
+                              : { opacity: 0, rotateX: 28, y: 26, x: -8 }
                           }
                           animate={{ opacity: 1, rotateX: 0, y: 0, x: 0 }}
                           exit={
                             prefersReduced
                               ? { opacity: 0 }
-                              : { opacity: 0, y: 10, transition: { duration: 0.14, ease: "easeIn" } }
+                              : { opacity: 0, y: 8, transition: { duration: 0.12, ease: "easeIn" } }
                           }
                           transition={
                             prefersReduced
                               ? { duration: 0.01 }
                               : {
-                                  duration: 0.48,
-                                  delay: 0.18 + idx * 0.055,
+                                  duration: isMobile ? 0.3 : 0.4,
+                                  delay: 0.1 + idx * 0.04,
                                   ease: openEase,
                                 }
                           }
-                          style={{ transformOrigin: "bottom", willChange: "transform, opacity" }}
+                          className="transform-gpu"
+                          style={{ transformOrigin: "bottom" }}
                         >
                           <Link
                             href={item.href}
@@ -658,25 +757,25 @@ export default function ExpandingSideMenu() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setIsOpen(false)}
-                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
+                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={
                         prefersReduced
                           ? { opacity: 0 }
-                          : { opacity: 0, y: 8, transition: { duration: 0.15 } }
+                          : { opacity: 0, y: 6, transition: { duration: 0.12 } }
                       }
                       transition={
                         prefersReduced
                           ? { duration: 0.01 }
                           : {
-                              duration: 0.45,
-                              delay: 0.48 + idx * 0.06,
+                              duration: isMobile ? 0.28 : 0.34,
+                              delay: 0.22 + idx * 0.035,
                               ease: footerEase,
                             }
                       }
-                      className="group inline-flex items-center gap-2.5 font-sans text-sm sm:text-[15px] font-normal tracking-[-0.01em] text-white/75 hover:text-accent focus-visible:text-accent transition-colors duration-250 w-fit"
+                      className="group transform-gpu inline-flex items-center gap-2.5 font-sans text-sm sm:text-[15px] font-normal tracking-[-0.01em] text-white/75 hover:text-accent focus-visible:text-accent transition-colors duration-200 w-fit"
                     >
-                      <span className="transition-transform duration-250 group-hover:scale-110">
+                      <span className="transition-transform duration-200 group-hover:scale-110">
                         {item.icon}
                       </span>
                       <span>{item.label}</span>
