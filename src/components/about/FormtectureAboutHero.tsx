@@ -47,7 +47,7 @@ export default function FormtectureAboutHero() {
     <section
       id="about-hero-section"
       aria-label="About Hero Section"
-      className="relative z-10 flex max-md:min-h-[100svh] md:min-h-[calc(100svh/var(--scale-factor,0.75))] w-full flex-col justify-between max-md:justify-start max-md:pt-0 max-md:pb-10 md:justify-start md:pt-0 md:pb-0 select-none"
+      className="relative z-10 flex max-md:min-h-[100svh] md:min-h-[calc(100svh/var(--scale-factor,0.75))] w-full flex-col justify-between max-md:justify-start max-md:pt-0 max-md:pb-0 md:justify-start md:pt-0 md:pb-0 select-none"
     >
       {/* =========================================================
           DESKTOP & TABLET HERO LAYOUT (md: 768px+ — 2-column Swiss grid)
@@ -193,16 +193,16 @@ export default function FormtectureAboutHero() {
       {/* =========================================================
           MOBILE HERO LAYOUT (< md: UNCHANGED)
           ========================================================= */}
-      <div className="flex flex-col flex-1 justify-start gap-0 md:hidden">
+      <div className="flex h-[100svh] min-h-[700px] max-h-[960px] w-[calc(100%+2rem)] -mx-4 flex-col md:hidden">
         {/* =========================================================
-            1. MOBILE SWISS GRID HERO (matches approved reference Image 2)
+            1. MOBILE SWISS GRID HERO (locked 100svh reference layout)
             ========================================================= */}
-        <div className="flex flex-col w-[calc(100%+2rem)] -mx-4 min-h-[68svh] relative">
+        <div className="relative flex flex-[60.5] min-h-0 w-full flex-col">
           <div className="grid flex-1 min-h-0 w-full grid-cols-[minmax(0,1fr)_27%]">
             {/* LEFT COLUMN: Top Identity (Jinson Samuel.) + Divider + Bottom Intro (Hey. + CTA) */}
             <div className="flex h-full min-h-0 flex-col border-r border-[#0a0a0a]">
               {/* TOP IDENTITY AREA */}
-              <div className="flex flex-[42] min-h-0 flex-col items-end justify-end px-2 pt-[110px] pb-4">
+              <div className="flex flex-[42.5] min-h-0 flex-col items-end justify-end px-2 pt-[72px] pb-3">
                 <ParticleTextHeading
                   text="Jinson Samuel"
                   variant="desktop-hero"
@@ -214,7 +214,7 @@ export default function FormtectureAboutHero() {
               <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
 
               {/* INTRODUCTION + CTA AREA */}
-              <div className="flex flex-[58] min-h-0 flex-col justify-end px-3 pt-10 pb-6">
+              <div className="flex flex-[57.5] min-h-0 flex-col justify-center px-3 py-4">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -251,9 +251,9 @@ export default function FormtectureAboutHero() {
 
             {/* RIGHT SIDEBAR COLUMN */}
             <div className="flex h-full min-h-0 flex-col">
-              <div className="flex-[28] min-h-0" />
+              <div className="flex-[18.5] min-h-0" />
               <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#0a0a0a]" />
-              <div className="flex-[72] min-h-0" />
+              <div className="flex-[81.5] min-h-0" />
             </div>
           </div>
 
@@ -264,9 +264,9 @@ export default function FormtectureAboutHero() {
         {/* =========================================================
             2. MOBILE SPLIT SOCIALS + PORTRAIT SECTION (matches Reference Image 1)
             ========================================================= */}
-        <div className="order-2 relative z-10 flex w-[calc(100%+2rem)] -mx-4 flex-col">
+        <div className="order-2 relative z-10 flex flex-[39.5] min-h-0 w-full flex-col">
           {/* 2-Column Grid with vertical center divider and bottom horizontal divider */}
-          <div className="grid w-full grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] border-b border-[#0a0a0a]">
+          <div className="grid flex-1 min-h-0 w-full grid-cols-[minmax(0,1.06fr)_minmax(0,1fr)] border-b border-[#0a0a0a]">
             {/* LEFT COLUMN: All 5 Real Social Link Rows (no black background) */}
             <motion.nav
               aria-label="Mobile quick social links"
@@ -276,7 +276,7 @@ export default function FormtectureAboutHero() {
                 hidden: {},
                 visible: { transition: { staggerChildren: 0.06, delayChildren: 0.3 } },
               }}
-              className="flex min-w-0 flex-col justify-center border-r border-[#0a0a0a] bg-transparent px-3.5 py-6 sm:px-5"
+              className="flex min-w-0 min-h-0 flex-col justify-center border-r border-[#0a0a0a] bg-transparent px-3.5 py-2 sm:px-5"
             >
               {[
                 {
@@ -356,7 +356,7 @@ export default function FormtectureAboutHero() {
                       "--transition-duration": "0.5s",
                     } as React.CSSProperties
                   }
-                  className={`group flex min-h-[44px] w-full items-center justify-between gap-2.5 py-2 transition-colors duration-300 select-none cursor-pointer ${
+                  className={`group flex min-h-[38px] w-full items-center justify-between gap-2.5 py-1.5 transition-colors duration-300 select-none cursor-pointer ${
                     touchSocial === item.label ? "text-[#000000]" : "text-[#0a0a0a] hover:text-[#000000] focus-visible:text-[#000000]"
                   }`}
                 >
@@ -389,12 +389,12 @@ export default function FormtectureAboutHero() {
             </motion.nav>
 
             {/* RIGHT COLUMN: Role Label + Portrait */}
-            <div className="flex min-w-0 flex-col justify-between bg-transparent">
+            <div className="flex min-w-0 min-h-0 flex-col bg-transparent">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="flex w-full items-center justify-end border-b border-[#0a0a0a] px-2.5 pt-2.5 pb-2 text-right"
+                className="flex w-full shrink-0 items-center justify-end border-b border-[#0a0a0a] px-2.5 pt-2 pb-1.5 text-right"
               >
                 <span className="font-sans font-bold text-[clamp(0.65rem,3.05vw,0.85rem)] uppercase tracking-tight text-[#080808] whitespace-nowrap leading-[1.1] select-none">
                   FULL STACK DEVELOPER
@@ -408,7 +408,7 @@ export default function FormtectureAboutHero() {
                 onTouchStart={() => setIsHovered(true)}
                 onTouchEnd={() => setIsHovered(false)}
                 onTouchCancel={() => setIsHovered(false)}
-                className="relative flex-1 w-full min-h-[260px] aspect-[434/540] overflow-hidden bg-neutral-900 cursor-pointer"
+                className="relative flex-1 min-h-0 w-full overflow-hidden bg-neutral-900 cursor-pointer"
               >
                 <motion.div
                   initial={{
@@ -451,7 +451,7 @@ export default function FormtectureAboutHero() {
           </div>
 
           {/* Mobile Footer Identity Strip */}
-          <div className="flex w-full flex-nowrap items-center justify-center gap-2 px-3 py-3.5 text-[clamp(0.62rem,2.7vw,0.78rem)] font-mono font-normal leading-[1.4] tracking-[0.04em] text-[#555555] whitespace-nowrap">
+          <div className="flex w-full shrink-0 flex-nowrap items-center justify-center gap-2 px-3 py-2.5 text-[clamp(0.62rem,2.7vw,0.78rem)] font-mono font-normal leading-[1.4] tracking-[0.04em] text-[#555555] whitespace-nowrap">
             <span className="font-bold uppercase text-[#080808]">JINSON SAMUEL</span>
             <span className="inline-block size-[0.55em] rounded-full bg-accent shrink-0" aria-hidden="true" />
             <span>© 2026 All rights reserved</span>
